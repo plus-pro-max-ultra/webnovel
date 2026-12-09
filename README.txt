@@ -1,4 +1,4 @@
-小說閱讀站（靜態，無建置步驟、無外部服務）
-開啟：用瀏覽器直接開 index.html。
-測試參數：?slow=N 動畫放慢 N 倍；?fail=N 第 N 章（從 0 起算）首次載入失敗一次。
-檔案：index.html / style.css / app.js / chapters.js（範例章節） / s2t.js（僅涵蓋範例文字的簡體對照） / noise-l.png / noise-d.png
+小說站 示範版（靜態，無後端）
+用瀏覽器開 index.html 即可。
+頁面：index 首頁、category 分類、rank 排行、book 書籍頁、reader 閱讀器、shelf 書架/書籤/紀錄、search 搜尋、settings 設定、about 關於、404。
+資料只存在瀏覽器 localStorage，沒有帳號與同步。內容為示範用原創短篇。
