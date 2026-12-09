@@ -12,7 +12,7 @@
   <main id="reader" aria-label="閱讀區"></main>
 
   <header id="topbar" class="bar top" aria-hidden="true">
-    <span class="bk">雨後</span>
+    <button id="backbtn" class="btn tbtn" type="button" aria-label="返回目錄">‹ 返回</button>
     <span id="ctitle" class="ct"></span>
     <button id="bmbtn" class="btn tbtn" type="button">加入書籤</button>
   </header>
@@ -21,6 +21,8 @@
     <button id="setbtn" class="btn tbtn" type="button">設定</button>
     <button id="nightbtn" class="btn tbtn" type="button">夜間</button>
   </footer>
+
+  <button id="nextfix" class="btn nextfix" type="button" hidden><span class="nl"><small>下一章</small><b></b></span><i aria-hidden="true">→</i></button>
 
   <div id="scrim"></div>
 
@@ -32,10 +34,16 @@
         <button class="btn opt sw" type="button" data-v="cream"><i class="dot" style="background:#F1E6CC"></i>米色</button>
         <button class="btn opt sw" type="button" data-v="dark"><i class="dot" style="background:#1B1B1B"></i>深灰</button>
       </div></div>
-    <div class="row"><span class="lb">閱讀方式</span>
+    <div class="row"><span class="lb">頁面</span>
       <div class="seg" data-key="mode">
-        <button class="btn opt" type="button" data-v="scroll">捲動</button>
-        <button class="btn opt" type="button" data-v="paged">分頁</button>
+        <button class="btn opt" type="button" data-v="scroll"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="2.5" width="10" height="15" rx="2"/><path d="M10 6v8M8 8l2-2 2 2M8 12l2 2 2-2"/></svg>捲軸</button>
+        <button class="btn opt" type="button" data-v="paged"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5q4-1.6 8 .6 4-2.2 8-.6v10.5q-4-1.5-8 .6-4-2.1-8-.6z"/><path d="M10 5.6v10.5"/></svg>書頁</button>
+      </div></div>
+    <div class="row" id="turnrow"><span class="lb">翻頁</span>
+      <div class="seg" data-key="turn">
+        <button class="btn opt" type="button" data-v="slide"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="5" width="8" height="10" rx="1.5"/><path d="M12.5 5h4a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-4"/></svg>連續</button>
+        <button class="btn opt" type="button" data-v="cover"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="3.5" width="10" height="12" rx="1.5"/><rect x="2.5" y="6" width="10" height="12" rx="1.5" fill="var(--sheet)"/></svg>覆蓋</button>
+        <button class="btn opt" type="button" data-v="curl"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 3h11v8.5l-5 5.5h-6z"/><path d="M15.5 11.5h-5V17"/></svg>翻頁</button>
       </div></div>
     <div class="row"><span class="lb">字級</span>
       <div class="seg fs">
@@ -48,6 +56,12 @@
         <button class="btn opt" type="button" data-v="dense">密</button>
         <button class="btn opt" type="button" data-v="mid">中</button>
         <button class="btn opt" type="button" data-v="loose">鬆</button>
+      </div></div>
+    <div class="row"><span class="lb">字距</span>
+      <div class="seg" data-key="ls">
+        <button class="btn opt" type="button" data-v="n">標準</button>
+        <button class="btn opt" type="button" data-v="w">寬</button>
+        <button class="btn opt" type="button" data-v="x">更寬</button>
       </div></div>
     <div class="row"><span class="lb">字體</span>
       <div class="seg" data-key="font">
