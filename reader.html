@@ -19,10 +19,17 @@
   <footer id="botbar" class="bar bot" aria-hidden="true">
     <button id="tocbtn" class="btn tbtn" type="button">目錄</button>
     <button id="setbtn" class="btn tbtn" type="button">設定</button>
+    <button id="autobtn" class="btn tbtn" type="button">自動</button>
     <button id="nightbtn" class="btn tbtn" type="button">夜間</button>
   </footer>
 
   <button id="nextfix" class="btn nextfix" type="button" hidden><span class="nl"><small>下一章</small><b></b></span><i aria-hidden="true">→</i></button>
+
+  <div id="autop" class="autop" hidden aria-label="自動捲動控制">
+    <button id="apause" class="btn ab" type="button">暫停</button>
+    <button id="astop" class="btn ab" type="button">停止</button>
+    <div class="aspd"><button id="aslow" class="btn ab sm" type="button" aria-label="減速">−</button><span id="aval">速度 3</span><button id="afast" class="btn ab sm" type="button" aria-label="加速">+</button></div>
+  </div>
 
   <div id="scrim"></div>
 
@@ -72,6 +79,18 @@
       <div class="seg" data-key="script">
         <button class="btn opt" type="button" data-v="trad">繁</button>
         <button class="btn opt" type="button" data-v="simp">簡</button>
+      </div></div>
+      <div class="row"><span class="lb">長亮</span>
+      <div class="seg" data-key="awake">
+        <button class="btn opt" type="button" data-v="off">關</button>
+        <button class="btn opt" type="button" data-v="on">開</button>
+      </div></div>
+    <p id="awnote" class="note" hidden>這個瀏覽器不支援螢幕長亮。</p>
+    <div class="row"><span class="lb">捲動速度</span>
+      <div class="seg fs">
+        <button id="aspdn" class="btn opt" type="button" aria-label="降低捲動速度">−</button>
+        <span id="aspval" class="val">3</span>
+        <button id="aspup" class="btn opt" type="button" aria-label="提高捲動速度">+</button>
       </div></div>
   </section>
 
