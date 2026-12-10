@@ -9,7 +9,7 @@ function by(id){for(var i=0;i<BOOKS.length;i++)if(BOOKS[i].id===id)return BOOKS[
 var DEF={theme:'paper',mode:'scroll',turn:'curl',ls:'n',fs:17,gap:'mid',font:'sans',script:'trad',lastLight:'paper',awake:'off',asp:3};
 var S=Object.assign({},DEF,ld('rd.settings',{}));
 function saveS(){sv('rd.settings',S);}
-function applyTheme(){document.documentElement.dataset.theme=S.theme;document.documentElement.dataset.font=S.font;
+function applyTheme(){document.documentElement.dataset.theme=S.theme;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.documentElement.dataset.font=S.font;
   var w=document.getElementById('wrap');if(w)w.style.setProperty('--font',S.font==='serif'?'"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC","PMingLiU",serif':'');}
 // migrate old single-book keys
 (function(){try{if(localStorage.getItem('rd.pos')&&!localStorage.getItem('rd.pos.yuhou')){localStorage.setItem('rd.pos.yuhou',localStorage.getItem('rd.pos'));localStorage.removeItem('rd.pos');}
@@ -22,8 +22,7 @@ function bm(id){return ld('rd.bm.'+id,null);}
 function hist(){return ld('rd.hist',[]).filter(function(h){return !!by(h.id);});}
 function ago(t){var d=Date.now()-t,m=Math.floor(d/60000);if(m<1)return '剛剛';if(m<60)return m+' 分鐘前';var h=Math.floor(m/60);if(h<24)return h+' 小時前';return Math.floor(h/24)+' 天前';}
 var COLORS=['#6b7a6a','#7a6b5e','#5e6b7a','#7a5e66','#6a6a5a','#5f5f6e'];
-function cover(b,lg){var c=COLORS[(b.title.charCodeAt(0)+b.title.length)%COLORS.length];var t=b.title.length>6?b.title.slice(0,6):b.title;return '<div class="cv'+(lg?' lg':'')+'" style="background:'+c+'" aria-hidden="true">'+esc(t)+bdg(b)+'</div>';}
-function bdg(b){var p=pos(b.id),n=b.chapters.length,left=p?n-1-p.ch:(inShelf(b.id)?n:0);return left>0?'<span class="bdg" title="未讀 '+left+' 章">'+left+'</span>':'';}
+function cover(b,lg){var c=COLORS[(b.title.charCodeAt(0)+b.title.length)%COLORS.length];var t=b.title.length>6?b.title.slice(0,6):b.title;return '<div class="cv'+(lg?' lg':'')+'" style="background:'+c+'" aria-hidden="true">'+esc(t)+'</div>';}
 function wan(w){return w>=10?Math.round(w)+' 萬字':w.toFixed(1)+' 萬字';}
 function meta(b){return esc(b.author)+' · '+esc(b.cat)+' · '+esc(b.status)+' · '+wan(b.words);}
 function bookRow(b,extra){return '<a class="row" href="book.html?id='+encodeURIComponent(b.id)+'">'+cover(b)+'<div class="in"><p class="t">'+esc(b.title)+'</p><p class="m">'+meta(b)+'</p><p class="s">'+esc(b.summary)+'</p>'+(extra||'')+'</div></a>';}
@@ -41,7 +40,7 @@ var TITLES={home:'小說站',category:'分類',rank:'排行榜',shelf:'書架',s
 function shell(name,back){
   var w=document.getElementById('wrap');
   var tab={home:'home',category:'cat',rank:'rank',shelf:'shelf',settings:'set'}[name];
-  var h='<header class="hd">'+(back?'<a class="btn bk" href="'+back+'">‹ 返回</a>':'')+'<h1>'+TITLES[name]+'</h1>'+(name==='search'?'':'<a class="btn ib" href="search.html" aria-label="搜尋">'+svg('search')+'</a>')+'</header><main id="main"></main>';
+  var h='<header class="hd">'+(name==='home'?'':'<a class="btn bk" href="'+(back||'index.html')+'"><svg class="bki" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg>返回</a>')+'<h1>'+TITLES[name]+'</h1>'+(name==='search'?'':'<a class="btn ib" href="search.html" aria-label="搜尋">'+svg('search')+'</a>')+'</header><main id="main"></main>';
   h+='<nav class="tabbar" aria-label="主選單">'+TABS.map(function(t){return '<a href="'+t[1]+'"'+(t[0]===tab?' aria-current="page"':'')+'>'+svg(t[0])+t[2]+'</a>';}).join('')+'</nav>';
   w.innerHTML=h;return document.getElementById('main');
 }
@@ -193,7 +192,7 @@ P.notfound=function(m){m.innerHTML='<div class="empty" style="display:flex;flex-
 
 window.SITE={run:function(name,opt){applyTheme();opt=opt||{};var m=shell(name,opt.back||'');applyTheme();
   var bk=document.querySelector('.hd .bk');
-  if(bk)bk.addEventListener('click',function(e){var same=false;try{same=document.referrer&&new URL(document.referrer).origin===location.origin;}catch(x){}
+  if(bk&&(name==='book'||name==='search'))bk.addEventListener('click',function(e){var same=false;try{var u=new URL(document.referrer);same=u.origin===location.origin&&!/(reader|404)\.html$/.test(u.pathname)&&u.pathname!==location.pathname;}catch(x){}
     if(same&&history.length>1){e.preventDefault();history.back();}});
   P[name](m);}};
 })();

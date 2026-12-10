@@ -1,11 +1,11 @@
 :root{--fs:17px;--lh:1.7;--gap:13.6px;--side:20px;
   --font:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC","Droid Sans Fallback",sans-serif;}
-[data-theme=paper]{--bg:#FAF7F0;--fg:#25221d;--sub:#7b756a;--line:#dcd5c6;--press:rgba(37,34,29,.08);--sel:rgba(176,124,60,.35);--noise:url(noise-l.png);--bar:#FAF7F0;--sheet:#FAF7F0;}
-[data-theme=cream]{--bg:#F1E6CC;--fg:#33291a;--sub:#7d7058;--line:#d5c7a5;--press:rgba(51,41,26,.08);--sel:rgba(176,124,60,.35);--noise:url(noise-l.png);--bar:#F1E6CC;--sheet:#F1E6CC;}
-[data-theme=dark]{--bg:#1B1B1B;--fg:#cfc8ba;--sub:#8b8579;--line:#3a3834;--press:rgba(207,200,186,.08);--sel:rgba(212,175,110,.30);--noise:url(noise-d.png);--bar:#1B1B1B;--sheet:#222120;}
+[data-theme=paper]{color-scheme:light;--outer:#d9d4c8;--acc:#8a5a24;--thumb:rgba(37,34,29,.28);--bg:#FAF7F0;--fg:#25221d;--sub:#7b756a;--line:#dcd5c6;--press:rgba(37,34,29,.08);--sel:rgba(176,124,60,.35);--noise:url(noise-l.png);--bar:#FAF7F0;--sheet:#FAF7F0;}
+[data-theme=cream]{color-scheme:light;--outer:#cfc3a6;--acc:#7a4d1c;--thumb:rgba(51,41,26,.3);--bg:#F1E6CC;--fg:#33291a;--sub:#7d7058;--line:#d5c7a5;--press:rgba(51,41,26,.08);--sel:rgba(176,124,60,.35);--noise:url(noise-l.png);--bar:#F1E6CC;--sheet:#F1E6CC;}
+[data-theme=dark]{color-scheme:dark;--outer:#0e0e0e;--acc:#d4af6e;--thumb:rgba(207,200,186,.28);--bg:#1B1B1B;--fg:#cfc8ba;--sub:#8b8579;--line:#3a3834;--press:rgba(207,200,186,.08);--sel:rgba(212,175,110,.30);--noise:url(noise-d.png);--bar:#1B1B1B;--sheet:#222120;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#d9d4c8;font-family:var(--font)}
-@media (max-width:560px){html,body{background:#FAF7F0}}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--outer,#d9d4c8);font-family:var(--font)}
+@media (max-width:560px){html,body{background:var(--bg)}}
 #app{position:relative;max-width:560px;height:100%;height:100dvh;margin:0 auto;overflow:hidden;overflow:clip;color:var(--fg);
   background:var(--noise) 0 0/200px 200px repeat,var(--bg);font-family:var(--font);}
 #app[data-font=serif]{--font:"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC","PMingLiU",serif}
@@ -15,7 +15,7 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 
 /* reader */
 #reader{position:absolute;inset:0}
-#scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:56px var(--side) 176px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin}
+#scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:56px var(--side) 176px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}
 .chapter h2{margin:0;padding:20px 0 20px;font-size:calc(var(--fs)*1.7);line-height:1.4;font-weight:700;text-align:center;letter-spacing:.04em}
 .chapter+.chapter h2{margin-top:56px}
 .chapter p{margin:0;padding:calc(var(--gap)/2) 0;font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls,0);text-align:justify;line-break:strict;word-break:normal;overflow-wrap:anywhere;font-family:var(--font)}
@@ -101,3 +101,13 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 .row[hidden]{display:none}
 .seg.fs{flex:none;margin-left:auto}
 .tbtn.dis{opacity:.38}
+
+#scroll::-webkit-scrollbar{width:6px}
+#scroll::-webkit-scrollbar-track{background:transparent}
+#scroll::-webkit-scrollbar-thumb{background:var(--thumb);border-radius:3px}
+.sheet,#toclist{scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}
+.unread{display:flex;align-items:center;gap:10px;margin:6px 0 2px;color:var(--acc);font-size:12.5px;line-height:1}
+.unread::before,.unread::after{content:'';flex:1;height:1px;background:var(--acc);opacity:.7}
+.bk{gap:2px;color:var(--fg)}
+.bki{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.unread.ov{position:absolute;left:var(--side);right:var(--side);z-index:2;pointer-events:none}

@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>閱讀</title>
+<meta name="theme-color" content="#FAF7F0">
 <link rel="stylesheet" href="style.css">
+<script>try{var _s=JSON.parse(localStorage.getItem("rd.settings"));if(_s&&_s.theme)document.documentElement.dataset.theme=_s.theme}catch(e){}</script>
 </head>
 <body>
 <div id="app" data-theme="paper">
   <main id="reader" aria-label="閱讀區"></main>
 
   <header id="topbar" class="bar top" aria-hidden="true">
-    <button id="backbtn" class="btn tbtn" type="button" aria-label="返回書籍頁">‹ 返回</button>
+    <button id="backbtn" class="btn tbtn bk" type="button" aria-label="返回書籍頁"><svg class="bki" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg>返回</button>
     <span id="ctitle" class="ct"></span>
     <button id="bmbtn" class="btn tbtn" type="button">加入書籤</button>
   </header>
