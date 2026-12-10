@@ -7,20 +7,28 @@ function rm(k){try{localStorage.removeItem(k);}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function by(id){for(var i=0;i<BOOKS.length;i++)if(BOOKS[i].id===id)return BOOKS[i];return null;}
 var DEF={theme:'paper',mode:'scroll',turn:'curl',ls:'n',fs:17,gap:'mid',font:'sans',script:'trad',lastLight:'paper',awake:'off',asp:3};
-var S=Object.assign({},DEF,ld('rd.settings',{}));
+var ENUM={theme:['paper','cream','dark'],lastLight:['paper','cream'],mode:['scroll','paged'],turn:['slide','cover','curl'],ls:['n','w','x'],gap:['dense','mid','loose'],font:['sans','serif'],script:['trad','simp'],awake:['on','off']};
+function cleanS(o){var r=Object.assign({},DEF);if(o&&typeof o==='object'&&!Array.isArray(o)){Object.keys(DEF).forEach(function(k){var v=o[k];if(ENUM[k]){if(ENUM[k].indexOf(v)>=0)r[k]=v;}else if(typeof v==='number'&&isFinite(v)){r[k]=k==='fs'?Math.max(14,Math.min(28,Math.round(v))):Math.max(1,Math.min(10,Math.round(v)));}});}return r;}
+function arr(v){return Array.isArray(v)?v:[];}
+function okPos(id,v){var b=by(id);return !!(b&&v&&typeof v==='object'&&Number.isInteger(v.ch)&&v.ch>=0&&v.ch<b.chapters.length&&typeof v.p==='number'&&isFinite(v.p)&&v.p>=0);}
+var S=cleanS(ld('rd.settings',{}));
 function saveS(){sv('rd.settings',S);}
 function applyTheme(){document.documentElement.dataset.theme=S.theme;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.documentElement.dataset.font=S.font;
   var w=document.getElementById('wrap');if(w)w.style.setProperty('--font',S.font==='serif'?'"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC","PMingLiU",serif':'');}
 // migrate old single-book keys
 (function(){try{if(localStorage.getItem('rd.pos')&&!localStorage.getItem('rd.pos.yuhou')){localStorage.setItem('rd.pos.yuhou',localStorage.getItem('rd.pos'));localStorage.removeItem('rd.pos');}
  if(localStorage.getItem('rd.bm')&&!localStorage.getItem('rd.bm.yuhou')){localStorage.setItem('rd.bm.yuhou',localStorage.getItem('rd.bm'));localStorage.removeItem('rd.bm');}}catch(e){}})();
-function shelf(){return ld('rd.shelf',[]).filter(function(id){return !!by(id);});}
+function shelf(){return arr(ld('rd.shelf',[])).filter(function(id){return typeof id==='string'&&!!by(id);});}
 function inShelf(id){return shelf().indexOf(id)>=0;}
 function toggleShelf(id){var s=shelf(),i=s.indexOf(id);if(i>=0)s.splice(i,1);else s.unshift(id);sv('rd.shelf',s);return i<0;}
-function pos(id){return ld('rd.pos.'+id,null);}
-function bm(id){return ld('rd.bm.'+id,null);}
-function hist(){return ld('rd.hist',[]).filter(function(h){return !!by(h.id);});}
+function pos(id){var v=ld('rd.pos.'+id,null);return okPos(id,v)?v:null;}
+function bm(id){var v=ld('rd.bm.'+id,null);return okPos(id,v)?v:null;}
+function hist(){return arr(ld('rd.hist',[])).filter(function(h){return h&&typeof h==='object'&&typeof h.id==='string'&&okPos(h.id,h)&&typeof h.t==='number'&&isFinite(h.t);});}
 function ago(t){var d=Date.now()-t,m=Math.floor(d/60000);if(m<1)return '剛剛';if(m<60)return m+' 分鐘前';var h=Math.floor(m/60);if(h<24)return h+' 小時前';return Math.floor(h/24)+' 天前';}
+function chNo(t){var m=/^第[^\s　]+?章/.exec(t);return m?m[0]:t.replace('　',' ');}
+function pad(n){return n<10?'0'+n:''+n;}
+function when(t){var d=new Date(t);if(Date.now()-t<6048e5)return ago(t);return pad(d.getMonth()+1)+'/'+pad(d.getDate());}
+function dstr(t){var d=new Date(t);return pad(d.getMonth()+1)+'/'+pad(d.getDate());}
 var COLORS=['#6b7a6a','#7a6b5e','#5e6b7a','#7a5e66','#6a6a5a','#5f5f6e'];
 function cover(b,lg){var c=COLORS[(b.title.charCodeAt(0)+b.title.length)%COLORS.length];var t=b.title.length>6?b.title.slice(0,6):b.title;return '<div class="cv'+(lg?' lg':'')+'" style="background:'+c+'" aria-hidden="true">'+esc(t)+'</div>';}
 function wan(w){return w>=10?Math.round(w)+' 萬字':w.toFixed(1)+' 萬字';}
@@ -35,7 +43,7 @@ var ICON={search:'<circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/>',
  rank:'<path d="M4 17V9M10 17V4M16 17v-6"/>',shelf:'<path d="M4 3h5v14H4zM11 5h5v12h-5z"/>',set:'<path d="M3 6h14M3 10h14M3 14h14"/><circle cx="7" cy="6" r="1.6" fill="var(--bg)"/><circle cx="13" cy="10" r="1.6" fill="var(--bg)"/><circle cx="8" cy="14" r="1.6" fill="var(--bg)"/>'};
 function svg(n){return '<svg viewBox="0 0 20 20" aria-hidden="true">'+ICON[n]+'</svg>';}
 var TABS=[['home','index.html','首頁'],['cat','category.html','分類'],['rank','rank.html','排行'],['shelf','shelf.html','書架'],['set','settings.html','設定']];
-var TITLES={home:'小說站',category:'分類',rank:'排行榜',shelf:'書架',search:'搜尋',settings:'設定',about:'關於與說明',book:'書籍',notfound:'找不到頁面'};
+var TITLES={home:'小說站',category:'分類',rank:'排行榜',shelf:'書架',search:'搜尋',settings:'設定',about:'關於與說明',book:'書籍',author:'作者',notfound:'找不到頁面'};
 
 function shell(name,back){
   var w=document.getElementById('wrap');
@@ -48,7 +56,7 @@ function shell(name,back){
 var P={};
 P.home=function(m){
   var hs=hist(),h='';
-  if(hs.length){var x=hs[0],b=by(x.id);h+='<div class="cont">'+cover(b)+'<div class="in"><p class="t">'+esc(b.title)+'</p><p class="m">讀到 '+esc(b.chapters[x.ch].title.replace('　',' '))+' · '+ago(x.t)+'</p></div><a class="btn go" href="reader.html?book='+encodeURIComponent(b.id)+'">繼續</a></div>';}
+  if(hs.length){var x=hs[0],b=by(x.id);h+='<div class="cont">'+cover(b)+'<div class="in"><p class="t">'+esc(b.title)+'</p><p class="m ln"><span class="e">讀到 '+esc(b.chapters[x.ch].title.replace('　',' '))+'</span><span class="w"> · '+when(x.t)+'</span></p></div><a class="btn go" href="reader.html?book='+encodeURIComponent(b.id)+'">繼續</a></div>';}
   var rec=BOOKS.slice().sort(function(a,b){return b.hot-a.hot;});
   h+='<section class="sec"><div class="sec-t"><h2>今日推薦</h2><a href="rank.html">排行榜</a></div>'+rec.slice(0,3).map(function(b){return bookRow(b);}).join('')+'</section>';
   h+='<section class="sec"><div class="sec-t"><h2>分類</h2><a href="category.html">全部分類</a></div><div class="chips">'+cats().map(function(c){return '<a class="chip" href="category.html?cat='+encodeURIComponent(c)+'">'+esc(c)+'</a>';}).join('')+'</div></section>';
@@ -59,16 +67,16 @@ P.home=function(m){
 function cats(){var o=[];BOOKS.forEach(function(b){if(o.indexOf(b.cat)<0)o.push(b.cat);});return o;}
 
 P.category=function(m){
-  var cat=qs('cat')||'',st='',so='hot';
+  var cat=qs('cat')||'',st='',so='hot',wd='';
   function draw(){
-    var l=BOOKS.filter(function(b){return (!cat||b.cat===cat)&&(!st||b.status===st);});
+    var l=BOOKS.filter(function(b){return (!cat||b.cat===cat)&&(!st||b.status===st)&&(!wd||(wd==='a'?b.words<10:wd==='b'?b.words>=10&&b.words<50:wd==='c'?b.words>=50&&b.words<100:b.words>=100));});
     l.sort(function(a,b){return so==='hot'?b.hot-a.hot:so==='new'?(a.updated<b.updated?1:-1):b.words-a.words;});
     var h='<div class="chips" style="padding-top:14px"><button class="btn chip" type="button" data-c="" aria-pressed="'+(!cat)+'">全部</button>'+cats().map(function(c){return '<button class="btn chip" type="button" data-c="'+esc(c)+'" aria-pressed="'+(cat===c)+'">'+esc(c)+'</button>';}).join('')+'</div>';
-    h+='<div class="ctl"><select class="sel" id="st" aria-label="狀態"><option value="">全部狀態</option><option value="連載"'+(st==='連載'?' selected':'')+'>連載中</option><option value="完結"'+(st==='完結'?' selected':'')+'>已完結</option></select><select class="sel" id="so" aria-label="排序"><option value="hot">熱門</option><option value="new"'+(so==='new'?' selected':'')+'>最近更新</option><option value="words"'+(so==='words'?' selected':'')+'>字數</option></select></div>';
+    h+='<div class="ctl"><select class="sel" id="st" aria-label="狀態"><option value="">全部狀態</option><option value="連載"'+(st==='連載'?' selected':'')+'>連載中</option><option value="完結"'+(st==='完結'?' selected':'')+'>已完結</option></select><select class="sel" id="so" aria-label="排序"><option value="hot">熱門</option><option value="new"'+(so==='new'?' selected':'')+'>最近更新</option><option value="words"'+(so==='words'?' selected':'')+'>字數</option></select><select class="sel" id="wd" aria-label="字數">'+[['','不限字數'],['a','10 萬以下'],['b','10–50 萬'],['c','50–100 萬'],['d','100 萬以上']].map(function(o){return '<option value="'+o[0]+'"'+(wd===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';
     h+=l.length?l.map(function(b){return bookRow(b);}).join(''):empty('這個條件下沒有書');
     m.innerHTML=h;
     m.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){cat=b.dataset.c;draw();};});
-    m.querySelector('#st').onchange=function(){st=this.value;draw();};m.querySelector('#so').onchange=function(){so=this.value;draw();};
+    m.querySelector('#st').onchange=function(){st=this.value;draw();};m.querySelector('#so').onchange=function(){so=this.value;draw();};m.querySelector('#wd').onchange=function(){wd=this.value;draw();};
   }
   draw();
 };
@@ -89,18 +97,21 @@ P.book=function(m){
   var b=by(qs('id'));
   if(!b){m.innerHTML=empty('找不到這本書','index.html','回首頁');return;}
   document.title=b.title+'｜小說站';
-  var ps=pos(b.id),bk=bm(b.id),on=inShelf(b.id),order='asc',open=false;
+  var ps=pos(b.id),bk=bm(b.id),on=inShelf(b.id),order='asc',open=false,all=false;
   function draw(){
     ps=pos(b.id);bk=bm(b.id);on=inShelf(b.id);
-    var h='<div class="bd">'+cover(b,true)+'<div class="in"><h2>'+esc(b.title)+'</h2><p>'+esc(b.author)+'</p><p>'+esc(b.cat)+' · '+esc(b.status)+'</p><p>'+wan(b.words)+'</p><p>更新 '+b.updated+'</p></div></div>';
-    h+='<div class="acts"><a class="btn ob pri" href="reader.html?book='+encodeURIComponent(b.id)+'">'+(ps?'繼續閱讀':'開始閱讀')+'</a><button class="btn ob" type="button" id="sh">'+(on?'移出書架':'加入書架')+'</button></div>';
+    var h='<div class="bd">'+cover(b,true)+'<div class="in"><h2>'+esc(b.title)+'</h2><p><a class="al" href="author.html?a='+encodeURIComponent(b.author)+'">'+esc(b.author)+'</a></p><p>'+esc(b.cat)+' · '+esc(b.status)+'</p><p>'+wan(b.words)+'</p><p>更新 '+b.updated+'</p></div></div>';
+    h+='<div class="acts"><a class="btn ob pri" href="reader.html?book='+encodeURIComponent(b.id)+'">'+(ps?'繼續閱讀 '+esc(chNo(b.chapters[ps.ch].title)):'開始閱讀')+'</a><button class="btn ob" type="button" id="sh" aria-pressed="'+on+'">'+(on?'已加入書架':'加入書架')+'</button></div>';
     if(ps)h+='<p class="note" style="margin:0 0 6px">上次讀到 '+esc(b.chapters[ps.ch].title.replace('　',' '))+'</p>';
     if(bk)h+='<a class="lk" href="reader.html?book='+encodeURIComponent(b.id)+'&ch='+bk.ch+'&p='+bk.p+'">前往書籤：'+esc(b.chapters[bk.ch].title.replace('　',' '))+'</a>';
     h+='<p class="sum'+(open?'':' clamp')+'">'+esc(b.summary)+'</p><button class="btn lk" type="button" id="ex">'+(open?'收合':'展開簡介')+'</button>';
     h+='<div>'+b.tags.map(function(t){return '<a class="tg" href="search.html?q='+encodeURIComponent(t)+'">'+esc(t)+'</a>';}).join('')+'</div>';
-    var idx=b.chapters.map(function(c,i){return i;});if(order==='desc')idx.reverse();
-    h+='<section class="sec"><div class="sec-t"><h2>目錄　共 '+b.chapters.length+' 章</h2><button class="btn lk" type="button" id="od">'+(order==='asc'?'倒序':'正序')+'</button></div><div class="toc">'+idx.map(function(i){return '<a href="reader.html?book='+encodeURIComponent(b.id)+'&ch='+i+'"'+(ps&&ps.ch===i?' aria-current="true"':'')+'><span>'+esc(b.chapters[i].title.replace('　',' '))+'</span>'+(ps&&ps.ch===i?'<small>目前</small>':'')+'</a>';}).join('')+'</div></section>';
+    var idx=b.chapters.map(function(c,i){return i;}),big=idx.length>30,long=big&&!all;if(long){var cur=ps?ps.ch:-1;idx=idx.filter(function(i,k){return k>=idx.length-10||i===cur;});}if(order==='desc')idx.reverse();
+    h+='<section class="sec"><div class="sec-t"><h2>目錄　共 '+b.chapters.length+' 章</h2><button class="btn lk" type="button" id="od">'+(order==='asc'?'倒序':'正序')+'</button></div><div class="toc">'+idx.map(function(i){return '<a href="reader.html?book='+encodeURIComponent(b.id)+'&ch='+i+'"'+(ps&&ps.ch===i?' aria-current="true"':'')+'><span>'+esc(b.chapters[i].title.replace('　',' '))+'</span>'+(ps&&ps.ch===i?'<small>目前</small>':'')+'</a>';}).join('')+'</div>'+(big?'<button class="btn ob" type="button" id="al" style="width:100%;margin-top:10px">'+(all?'收合':'展開全部 '+b.chapters.length+' 章')+'</button>':'')+'</section>';
+    var rel=BOOKS.filter(function(x){return x.cat===b.cat&&x.id!==b.id;}).sort(function(x,y){return y.hot-x.hot;}).slice(0,3);
+    if(rel.length)h+='<section class="sec"><div class="sec-t"><h2>同分類的其他書</h2></div>'+rel.map(function(x){return bookRow(x);}).join('')+'</section>';
     m.innerHTML=h;
+    var alb=m.querySelector('#al');if(alb)alb.onclick=function(){all=!all;draw();};
     m.querySelector('#sh').onclick=function(){var a=toggleShelf(b.id);toast(a?'已加入書架':'已移出書架');draw();};
     m.querySelector('#ex').onclick=function(){open=!open;draw();};
     m.querySelector('#od').onclick=function(){order=order==='asc'?'desc':'asc';draw();};
@@ -108,14 +119,22 @@ P.book=function(m){
   draw();
 };
 
+P.author=function(m){
+  var a=qs('a')||'',l=BOOKS.filter(function(b){return b.author===a;});
+  document.title=(a||'作者')+'｜小說站';
+  m.innerHTML=l.length?'<div class="bd" style="padding-bottom:0"><div class="in"><h2>'+esc(a)+'</h2><p>共 '+l.length+' 部作品</p></div></div>'+l.map(function(b){return bookRow(b);}).join(''):empty('找不到這位作者','index.html','回首頁');
+};
+
 P.shelf=function(m){
   var t=qs('t')||'shelf';
   var T=[['shelf','書架'],['bm','書籤'],['hist','紀錄']];
   function draw(){
     var h='<div class="tabs" role="tablist">'+T.map(function(x){return '<a href="shelf.html?t='+x[0]+'"'+(x[0]===t?' aria-current="true"':'')+'>'+x[1]+'</a>';}).join('')+'</div>';
-    if(t==='shelf'){var s=shelf();h+=s.length?s.map(function(id){var b=by(id),p=pos(id);return '<div class="row">'+cover(b)+'<div class="in"><a href="book.html?id='+encodeURIComponent(id)+'"><p class="t">'+esc(b.title)+'</p></a><p class="m">'+(p?'讀到 '+esc(b.chapters[p.ch].title.replace('　',' ')):'尚未開始')+'</p><div class="acts" style="padding:6px 0 0"><a class="btn ob pri" href="reader.html?book='+encodeURIComponent(id)+'">'+(p?'繼續':'開始')+'</a><button class="btn ob" type="button" data-rm="'+esc(id)+'">移出</button></div></div></div>';}).join(''):empty('書架還是空的','index.html','去首頁看看');}
-    if(t==='bm'){var l=BOOKS.filter(function(b){return bm(b.id);});h+=l.length?l.map(function(b){var k=bm(b.id);return '<div class="row"><div class="in"><a href="reader.html?book='+encodeURIComponent(b.id)+'&ch='+k.ch+'&p='+k.p+'"><p class="t">'+esc(b.title)+'</p><p class="m">'+esc(b.chapters[k.ch].title.replace('　',' '))+' · 第 '+(k.p+1)+' 段</p><p class="s">'+esc(b.chapters[k.ch].paras[k.p]||'')+'</p></a><div class="acts" style="padding:6px 0 0"><button class="btn ob" type="button" data-rb="'+esc(b.id)+'">刪除書籤</button></div></div></div>';}).join(''):empty('還沒有書籤。閱讀時點上方「加入書籤」','index.html','去首頁看看');}
-    if(t==='hist'){var hs=hist();h+=hs.length?hs.map(function(x){var b=by(x.id);return '<a class="row" href="reader.html?book='+encodeURIComponent(b.id)+'&ch='+x.ch+'&p='+x.p+'">'+cover(b)+'<div class="in"><p class="t">'+esc(b.title)+'</p><p class="m">'+esc(b.chapters[x.ch].title.replace('　',' '))+' · '+ago(x.t)+'</p></div></a>';}).join('')+'<button class="btn dng" type="button" id="ch">清除閱讀紀錄</button>':empty('還沒有閱讀紀錄','index.html','去首頁看看');}
+    if(t==='shelf'){var s=shelf(),hh=hist();function lt(id){for(var i=0;i<hh.length;i++)if(hh[i].id===id)return hh[i].t;return 0;}
+      s=s.map(function(id,i){return {id:id,i:i,t:lt(id)};}).sort(function(a,b){return (b.t-a.t)||(a.i-b.i);}).map(function(x){return x.id;});
+      h+=s.length?s.map(function(id){var b=by(id),p=pos(id);return '<div class="row">'+cover(b)+'<div class="in"><a href="book.html?id='+encodeURIComponent(id)+'"><p class="t">'+esc(b.title)+'</p></a><p class="m">'+esc(b.author)+' · '+esc(b.cat)+' · '+esc(b.status)+'</p><p class="m">'+(p?'讀到 '+esc(b.chapters[p.ch].title.replace('　',' ')):'尚未開始')+'</p><div class="acts" style="padding:6px 0 0"><a class="btn ob pri" href="reader.html?book='+encodeURIComponent(id)+'">'+(p?'繼續':'開始')+'</a><button class="btn ob" type="button" data-rm="'+esc(id)+'">移出</button></div></div></div>';}).join(''):empty('書架還是空的','index.html','去首頁看看');}
+    if(t==='bm'){var l=BOOKS.filter(function(b){return bm(b.id);}).sort(function(a,b){return (bm(b.id).t||0)-(bm(a.id).t||0);});h+=l.length?l.map(function(b){var k=bm(b.id);return '<div class="row"><div class="in"><a href="reader.html?book='+encodeURIComponent(b.id)+'&ch='+k.ch+'&p='+k.p+'"><p class="t">'+esc(b.title)+'</p><p class="m">'+esc(b.chapters[k.ch].title.replace('　',' '))+' · 第 '+(k.p+1)+' 段'+(k.t?' · '+dstr(k.t):'')+'</p><p class="s">'+esc(b.chapters[k.ch].paras[k.p]||'')+'</p></a><div class="acts" style="padding:6px 0 0"><a class="btn ob pri" href="reader.html?book='+encodeURIComponent(b.id)+'&ch='+k.ch+'&p='+k.p+'">前往</a><button class="btn ob" type="button" data-rb="'+esc(b.id)+'">刪除</button></div></div></div>';}).join(''):empty('還沒有書籤。閱讀時點上方「加入書籤」','index.html','去首頁看看');}
+    if(t==='hist'){var hs=hist();h+=hs.length?hs.map(function(x){var b=by(x.id);return '<a class="row" href="reader.html?book='+encodeURIComponent(b.id)+'&ch='+x.ch+'&p='+x.p+'">'+cover(b)+'<div class="in"><p class="t">'+esc(b.title)+'</p><p class="m">讀到 '+esc(b.chapters[x.ch].title.replace('　',' '))+' · '+when(x.t)+'</p></div></a>';}).join('')+'<button class="btn dng" type="button" id="ch">清除閱讀紀錄</button>':empty('還沒有閱讀紀錄','index.html','去首頁看看');}
     m.innerHTML=h;
     m.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=function(){toggleShelf(b.dataset.rm);toast('已移出書架');draw();};});
     m.querySelectorAll('[data-rb]').forEach(function(b){b.onclick=function(){rm('rd.bm.'+b.dataset.rb);toast('已刪除書籤');draw();};});
@@ -126,23 +145,27 @@ P.shelf=function(m){
 
 P.search=function(m){
   var q=(qs('q')||'').trim();
-  function qh(){return ld('rd.q',[]);}
-  function addQ(x){var a=qh().filter(function(y){return y!==x;});a.unshift(x);sv('rd.q',a.slice(0,8));}
+  function qh(){return arr(ld('rd.q',[])).filter(function(x){return typeof x==='string';});}
+  function addQ(x){var a=qh().filter(function(y){return y!==x;});a.unshift(x);sv('rd.q',a.slice(0,10));}
   function hl(s,k){var i=s.toLowerCase().indexOf(k.toLowerCase());if(i<0)return esc(s);return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+k.length))+'</mark>'+esc(s.slice(i+k.length));}
+  function tagsHTML(){var tg=[];BOOKS.forEach(function(b){b.tags.forEach(function(t){if(tg.indexOf(t)<0)tg.push(t);});});
+    return '<section class="sec"><div class="sec-t"><h2>熱門標籤</h2></div><div class="chips">'+tg.slice(0,12).map(function(x){return '<a class="chip" href="search.html?q='+encodeURIComponent(x)+'">'+esc(x)+'</a>';}).join('')+'</div></section>';}
   function draw(){
     var h='<form class="sf" id="f" role="search"><input id="q" type="search" placeholder="書名、作者、標籤或內文" value="'+esc(q)+'" autocomplete="off" aria-label="搜尋"><button class="btn go" type="submit">搜尋</button></form>';
     if(!q){
       var a=qh();
-      if(a.length)h+='<section class="sec"><div class="sec-t"><h2>最近搜尋</h2><button class="btn lk" type="button" id="cq">清除</button></div><div class="chips">'+a.map(function(x){return '<a class="chip" href="search.html?q='+encodeURIComponent(x)+'">'+esc(x)+'</a>';}).join('')+'</div></section>';
-      var tg=[];BOOKS.forEach(function(b){b.tags.forEach(function(t){if(tg.indexOf(t)<0)tg.push(t);});});
-      h+='<section class="sec"><div class="sec-t"><h2>熱門標籤</h2></div><div class="chips">'+tg.slice(0,12).map(function(x){return '<a class="chip" href="search.html?q='+encodeURIComponent(x)+'">'+esc(x)+'</a>';}).join('')+'</div></section>';
+      if(a.length)h+='<section class="sec"><div class="sec-t"><h2>最近搜尋</h2><button class="btn lk" type="button" id="cq">全部清除</button></div><div class="chips">'+a.map(function(x,i){return '<span class="chip hq"><a href="search.html?q='+encodeURIComponent(x)+'">'+esc(x)+'</a><button class="btn" type="button" data-dq="'+i+'" aria-label="刪除 '+esc(x)+'">×</button></span>';}).join('')+'</div></section>';
+      h+=tagsHTML();
     }else{
       var bl=BOOKS.filter(function(b){return (b.title+b.author+b.tags.join('')+b.cat).toLowerCase().indexOf(q.toLowerCase())>=0;});
       var tx=[];BOOKS.forEach(function(b){b.chapters.forEach(function(c,ci){c.paras.forEach(function(p,pi){var i=p.toLowerCase().indexOf(q.toLowerCase());if(i>=0)tx.push({b:b,ci:ci,pi:pi,p:p,i:i});});});});
+      if(!bl.length&&!tx.length){h+='<p class="note" style="padding-top:6px">沒有找到「'+esc(q)+'」。換個詞，或從下面的標籤找。</p>'+tagsHTML();}else{
       h+='<section class="sec"><div class="sec-t"><h2>書籍　'+bl.length+'</h2></div>'+(bl.length?bl.map(function(b){return bookRow(b);}).join(''):'<p class="note">沒有符合的書名、作者或標籤。</p>')+'</section>';
       h+='<section class="sec"><div class="sec-t"><h2>內文　'+tx.length+'</h2></div>'+(tx.length?tx.slice(0,20).map(function(x){var s=Math.max(0,x.i-14),e=x.p.slice(s,x.i+q.length+30);return '<a class="mini" style="align-items:flex-start;flex-direction:column;gap:2px" href="reader.html?book='+encodeURIComponent(x.b.id)+'&ch='+x.ci+'&p='+x.pi+'"><span class="d">'+esc(x.b.title)+' · '+esc(x.b.chapters[x.ci].title.replace('　',' '))+'</span><span style="font-size:14.5px;line-height:1.6;white-space:normal">'+(s>0?'…':'')+hl(e,q)+'</span></a>';}).join(''):'<p class="note">內文中沒有符合的句子。</p>')+'</section>';
+      }
     }
     m.innerHTML=h;
+    m.querySelectorAll('[data-dq]').forEach(function(b){b.onclick=function(){var a=qh();a.splice(+b.dataset.dq,1);sv('rd.q',a);draw();};});
     m.querySelector('#f').onsubmit=function(e){e.preventDefault();var v=m.querySelector('#q').value.trim();if(!v)return;q=v;addQ(v);history.replaceState(null,'','search.html?q='+encodeURIComponent(v));draw();};
     var c=m.querySelector('#cq');if(c)c.onclick=function(){rm('rd.q');draw();};
   }
@@ -160,10 +183,15 @@ P.settings=function(m){
     h+='<div class="setrow"><span class="lb">字級</span><div class="seg fs"><button class="btn opt" type="button" id="fd" style="flex:none;width:56px" aria-label="縮小字級">A−</button><span class="val">'+S.fs+'</span><button class="btn opt" type="button" id="fu" style="flex:none;width:56px" aria-label="放大字級">A+</button></div></div>';
     h+=seg('段距','gap',[['dense','密'],['mid','中'],['loose','鬆']])+seg('字距','ls',[['n','標準'],['w','寬'],['x','更寬']])+seg('字體','font',[['sans','黑體'],['serif','宋體']])+seg('文字','script',[['trad','繁'],['simp','簡']])+seg('長亮','awake',[['off','關'],['on','開']])+'<div class="setrow"><span class="lb">捲動速度</span><div class="seg fs"><button class="btn opt" type="button" id="sd" style="flex:none;width:56px" aria-label="降低捲動速度">−</button><span class="val">'+S.asp+'</span><button class="btn opt" type="button" id="su" style="flex:none;width:56px" aria-label="提高捲動速度">+</button></div></div>';
     h+='<div class="prev" id="pv" style="--fs:'+S.fs+'px;--gap:'+(S.fs*GAP[S.gap]).toFixed(1)+'px;--ls:'+LS[S.ls]+'"><p>他推開門的時候，雨已經停了。巷口的燈還亮著，照出一地碎光。</p><p>「你來晚了。」她沒有回頭，只是把手裡的茶杯轉了半圈。</p></div><p class="note">上方是預覽。這些設定與閱讀頁共用，改了馬上生效。</p>';
-    h+='<h2 class="pg">資料</h2><p class="note">書架、書籤、閱讀紀錄與設定都只存在這個瀏覽器，沒有上傳。</p><button class="btn dng" type="button" data-w="hist">清除閱讀紀錄</button><button class="btn dng" type="button" data-w="shelf">清除書架與書籤</button><button class="btn dng" type="button" data-w="all">清除全部資料（含設定）</button><p class="note" style="text-align:center"><a class="lk" href="about.html">關於與說明</a></p>';
+    h+='<h2 class="pg">資料</h2><p class="note">書架、書籤、閱讀紀錄與設定都只存在這個瀏覽器，沒有上傳。</p><div class="acts" style="padding:8px 0 0"><button class="btn ob" type="button" id="ex">匯出書架與設定</button><button class="btn ob" type="button" id="im">匯入</button></div><input type="file" id="imf" accept="application/json,.json" hidden><p class="note" id="imn"></p><button class="btn dng" type="button" data-w="hist">清除閱讀紀錄</button><button class="btn dng" type="button" data-w="shelf">清除書架與書籤</button><button class="btn dng" type="button" data-w="all">清除全部資料（含設定）</button><p class="note" style="text-align:center"><a class="lk" href="about.html">關於與說明</a></p>';
     m.innerHTML=h;applyTheme();
     m.querySelectorAll('.seg[data-key] .opt').forEach(function(b){b.onclick=function(){var k=b.parentNode.dataset.key;S[k]=b.dataset.v;if(k==='theme'&&b.dataset.v!=='dark')S.lastLight=b.dataset.v;saveS();draw();};});
     m.querySelector('#sd').onclick=function(){if(S.asp>1){S.asp--;saveS();draw();}};m.querySelector('#su').onclick=function(){if(S.asp<10){S.asp++;saveS();draw();}};m.querySelector('#fd').onclick=function(){if(S.fs>14){S.fs--;saveS();draw();}};m.querySelector('#fu').onclick=function(){if(S.fs<28){S.fs++;saveS();draw();}};
+    m.querySelector('#ex').onclick=function(){var o={app:'novel-site',v:1,data:{}};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('rd.')===0)o.data[k]=localStorage.getItem(k);}}catch(e){}
+      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='novel-site-backup.json';document.body.appendChild(a);a.click();a.remove();toast('已匯出');};
+    var imf=m.querySelector('#imf'),imb=m.querySelector('#im'),pend=null;
+    imb.onclick=function(){if(pend){var d=pend;pend=null;try{var del=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('rd.')===0)del.push(k);}del.forEach(function(k){localStorage.removeItem(k);});Object.keys(d).forEach(function(k){if(k.indexOf('rd.')===0)localStorage.setItem(k,d[k]);});}catch(e){}S=cleanS(ld('rd.settings',{}));toast('已匯入');draw();return;}imf.click();};
+    imf.onchange=function(){var f=imf.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||o.app!=='novel-site'||!o.data||typeof o.data!=='object')throw 0;var ks=Object.keys(o.data).filter(function(k){return k.indexOf('rd.')===0;});if(!ks.length)throw 0;ks.forEach(function(k){if(typeof o.data[k]!=='string')throw 0;var v=JSON.parse(o.data[k]),mm;if(k==='rd.shelf'){if(!Array.isArray(v)||v.some(function(x){return typeof x!=='string';}))throw 0;}else if(k==='rd.q'){if(!Array.isArray(v)||v.some(function(x){return typeof x!=='string';}))throw 0;}else if(k==='rd.hist'){if(!Array.isArray(v)||v.some(function(x){return !x||typeof x!=='object'||typeof x.id!=='string'||!Number.isInteger(x.ch)||x.ch<0||typeof x.p!=='number'||typeof x.t!=='number';}))throw 0;}else if(k==='rd.settings'){if(!v||typeof v!=='object'||Array.isArray(v))throw 0;}else if(/^rd\.(pos|bm)\.[a-z0-9_-]+$/.test(k)){if(!v||typeof v!=='object'||Array.isArray(v)||!Number.isInteger(v.ch)||v.ch<0||typeof v.p!=='number'||v.p<0)throw 0;}else throw 0;});var n=ks.length;pend=o.data;imb.textContent='再按一次確認覆蓋';m.querySelector('#imn').textContent='檔案內有 '+n+' 筆資料。確認後會取代目前這個瀏覽器的書架、書籤、紀錄與設定。';setTimeout(function(){if(pend){pend=null;imb.textContent='匯入';m.querySelector('#imn').textContent='';}},8000);}catch(e){pend=null;toast('這不是有效的備份檔');}imf.value='';};r.readAsText(f);};
     m.querySelectorAll('.dng').forEach(function(b){b.onclick=function(){
       if(!b.classList.contains('arm')){b.classList.add('arm');b.dataset.t=b.textContent;b.textContent='再按一次確認';setTimeout(function(){b.classList.remove('arm');b.textContent=b.dataset.t;},4000);return;}
       var w=b.dataset.w;
@@ -192,7 +220,11 @@ P.notfound=function(m){m.innerHTML='<div class="empty" style="display:flex;flex-
 
 window.SITE={run:function(name,opt){applyTheme();opt=opt||{};var m=shell(name,opt.back||'');applyTheme();
   var bk=document.querySelector('.hd .bk');
-  if(bk&&(name==='book'||name==='search'))bk.addEventListener('click',function(e){var same=false;try{var u=new URL(document.referrer);same=u.origin===location.origin&&!/(reader|404)\.html$/.test(u.pathname)&&u.pathname!==location.pathname;}catch(x){}
+  if(bk&&(name==='book'||name==='search'||name==='author'))bk.addEventListener('click',function(e){var same=false;try{var u=new URL(document.referrer);same=u.origin===location.origin&&!/(reader|404)\.html$/.test(u.pathname)&&u.pathname!==location.pathname;}catch(x){}
     if(same&&history.length>1){e.preventDefault();history.back();}});
-  P[name](m);}};
+  P[name](m);
+  if(name==='home'||name==='category'||name==='rank'){var tb=document.createElement('button');tb.className='btn totop';tb.type='button';tb.hidden=true;tb.setAttribute('aria-label','回到頂部');tb.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V5M5.5 9.5 10 5l4.5 4.5"/></svg>';document.getElementById('wrap').appendChild(tb);
+    tb.onclick=function(){window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});};
+    var tk=0;window.addEventListener('scroll',function(){if(tk)return;tk=requestAnimationFrame(function(){tk=0;tb.hidden=window.scrollY<window.innerHeight;});},{passive:true});}
+  }};
 })();

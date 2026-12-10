@@ -23,16 +23,18 @@ var ctitle=document.getElementById('ctitle'), bmbtn=document.getElementById('bmb
 /* ---------- storage ---------- */
 function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-var S=Object.assign({theme:'paper',mode:'scroll',turn:'curl',ls:'n',fs:17,gap:'mid',font:'sans',script:'trad',lastLight:'paper',awake:'off',asp:3},ld('rd.settings',{}));
-var hadPos=!!ld(KP,null);
-var pos=ld(KP,{ch:0,p:0}); if(!(pos.ch>=0&&pos.ch<N)) pos={ch:0,p:0};
+var ENUM={theme:['paper','cream','dark'],lastLight:['paper','cream'],mode:['scroll','paged'],turn:['slide','cover','curl'],ls:['n','w','x'],gap:['dense','mid','loose'],font:['sans','serif'],script:['trad','simp'],awake:['on','off']};
+function cleanS(o,d){var r=Object.assign({},d);if(o&&typeof o==='object'&&!Array.isArray(o)){Object.keys(d).forEach(function(k){var v=o[k];if(ENUM[k]){if(ENUM[k].indexOf(v)>=0)r[k]=v;}else if(typeof v==='number'&&isFinite(v)){r[k]=k==='fs'?Math.max(14,Math.min(28,Math.round(v))):Math.max(1,Math.min(10,Math.round(v)));}});}return r;}
+function okPos(v,max){return v&&typeof v==='object'&&Number.isInteger(v.ch)&&v.ch>=0&&v.ch<max&&typeof v.p==='number'&&isFinite(v.p)&&v.p>=0;}
+var S=cleanS(ld('rd.settings',{}),{theme:'paper',mode:'scroll',turn:'curl',ls:'n',fs:17,gap:'mid',font:'sans',script:'trad',lastLight:'paper',awake:'off',asp:3});
+var pos=ld(KP,null); var hadPos=okPos(pos,N); if(!hadPos) pos={ch:0,p:0};
 var fromLink=false;
 if(qs.get('ch')!==null){var qc=parseInt(qs.get('ch'),10),qp=parseInt(qs.get('p'),10)||0;if(qc>=0&&qc<N){pos={ch:qc,p:Math.max(0,qp)};hadPos=false;fromLink=true;}}
-var bm=ld(KB,null);
+var bm=ld(KB,null); if(!okPos(bm,N)) bm=null;
 function saveS(){sv('rd.settings',S);} function savePos(){sv(KP,pos);addHist();}
 var histT=0;
 function addHist(){clearTimeout(histT);histT=setTimeout(function(){
-  var h=ld('rd.hist',[]).filter(function(x){return x.id!==BID;});h.unshift({id:BID,ch:pos.ch,p:pos.p,t:Date.now()});sv('rd.hist',h.slice(0,50));},800);}
+  var h=ld('rd.hist',[]); h=(Array.isArray(h)?h:[]).filter(function(x){return x&&typeof x==='object'&&x.id!==BID;});h.unshift({id:BID,ch:pos.ch,p:pos.p,t:Date.now()});sv('rd.hist',h.slice(0,50));},800);}
 
 /* ---------- text ---------- */
 var MAP={}; (function(){var p=window.S2T_PAIRS;for(var i=0;i<p.length;i+=2)MAP[p[i]]=p[i+1];MAP['「']='“';MAP['」']='”';})();
@@ -291,7 +293,7 @@ document.getElementById('toclist').addEventListener('click',function(e){
 });
 bmbtn.addEventListener('click',function(){
   if(bm&&bm.ch===pos.ch){bm=null;sv(KB,null);showToast('已移除書籤');}
-  else{bm={ch:pos.ch,p:pos.p};sv(KB,bm);showToast('已加入書籤');}
+  else{bm={ch:pos.ch,p:pos.p,t:Date.now()};sv(KB,bm);showToast('已加入書籤');}
   updateTitle();
 });
 
