@@ -11,10 +11,12 @@ var ENUM={theme:['paper','cream','dark'],lastLight:['paper','cream'],mode:['scro
 function cleanS(o){var r=Object.assign({},DEF);if(o&&typeof o==='object'&&!Array.isArray(o)){Object.keys(DEF).forEach(function(k){var v=o[k];if(ENUM[k]){if(ENUM[k].indexOf(v)>=0)r[k]=v;}else if(typeof v==='number'&&isFinite(v)){r[k]=k==='fs'?Math.max(14,Math.min(28,Math.round(v))):Math.max(1,Math.min(10,Math.round(v)));}});}return r;}
 function arr(v){return Array.isArray(v)?v:[];}
 function okPos(id,v){var b=by(id);return !!(b&&v&&typeof v==='object'&&Number.isInteger(v.ch)&&v.ch>=0&&v.ch<b.chapters.length&&typeof v.p==='number'&&isFinite(v.p)&&v.p>=0);}
-var S=cleanS(ld('rd.settings',{}));
-function saveS(){sv('rd.settings',S);}
+var S=cleanS(ld('rdv2.settings',ld('rd.settings',{})));
+function saveS(){sv('rdv2.settings',S);}
 function applyTheme(){document.documentElement.dataset.theme=S.theme;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.documentElement.dataset.font=S.font;
   var w=document.getElementById('wrap');if(w)w.style.setProperty('--font',S.font==='serif'?'"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC","PMingLiU",serif':'');}
+var VTAGS={yuhou:['日常','因緣邂逅','破鏡重圓','治癒'],shanhai:['東方玄幻','群像','成長','正劇'],changye:['懸疑推理','正劇','靈異神怪'],yantian:['年代文','種田文','正劇'],xingqiao:['星際','未來架空','群像','正劇'],shitang:['美食','日常','治癒','市井生活']};
+function btags(b){return VTAGS[b.id]||b.tags;}
 function shelf(){return arr(ld('rd.shelf',[])).filter(function(id){return typeof id==='string'&&!!by(id);});}
 function toggleShelf(id){var s=shelf(),i=s.indexOf(id);if(i>=0)s.splice(i,1);else s.unshift(id);sv('rd.shelf',s);return i<0;}
 function pos(id){var v=ld('rd.pos.'+id,null);return okPos(id,v)?v:null;}
@@ -54,7 +56,7 @@ function totop(){var tb=document.createElement('button');tb.className='btn totop
   var tk=0;window.addEventListener('scroll',function(){if(tk)return;tk=requestAnimationFrame(function(){tk=0;tb.hidden=window.scrollY<window.innerHeight;});},{passive:true});}
 
 /* ---------- 書架 ---------- */
-function prog(id){var b=by(id),p=pos(id);if(!p)return {st:'un',ch:-1};if(p.ch>=b.chapters.length-1)return {st:'done',ch:p.ch};return {st:'ing',ch:p.ch};}
+function prog(id){var b=by(id),p=pos(id);if(!p){var hh=hist();for(var i=0;i<hh.length;i++)if(hh[i].id===id){p={ch:hh[i].ch,p:hh[i].p};break;}if(!p)return {st:'un',ch:-1};}if(p.ch>=b.chapters.length-1)return {st:'done',ch:p.ch};return {st:'ing',ch:p.ch};}
 var P={};
 P.shelf=function(m){
   var t=qs('t')||'shelf';
@@ -64,7 +66,7 @@ P.shelf=function(m){
     if(t==='shelf'){
       var hs=hist();
       if(hs.length){h+='<div class="rec">'+hs.slice(0,10).map(function(x){var b=by(x.id);return '<a class="rcell" href="../reader.html?book='+encodeURIComponent(b.id)+'&ch='+x.ch+'&p='+x.p+'">'+wcover(b)+'<p class="wt">'+esc(b.title)+'</p><p class="wm">讀到 '+esc(chNo(b.chapters[x.ch].title))+'</p></a>';}).join('')+'</div>';}
-      var cfg=Object.assign({so:'read',pr:'',wd:'',st:''},ld('rd.shelf.cfg',{}));
+      var cfg=Object.assign({so:'read',pr:'',wd:'',st:''},ld('rdv2.shelf.cfg',{}));
       var s=shelf();
       var hh=hist();function lt(id){for(var i=0;i<hh.length;i++)if(hh[i].id===id)return hh[i].t;return 0;}
       var l=s.map(function(id,i){return {b:by(id),i:i,t:lt(id)};});
@@ -90,7 +92,7 @@ P.shelf=function(m){
       var fp=m.querySelector('#fp'),ft=m.querySelector('#ft');
       ft.onclick=function(){var open=fp.hidden;fp.hidden=!open;ft.setAttribute('aria-expanded',String(open));};
       if(qs('panel')==='1'){fp.hidden=false;ft.setAttribute('aria-expanded','true');}
-      m.querySelectorAll('.fopt').forEach(function(b){b.onclick=function(){cfg[b.parentNode.dataset.k]=b.dataset.v;sv('rd.shelf.cfg',cfg);draw();fp.hidden=false;m.querySelector('#ft').setAttribute('aria-expanded','true');};});
+      m.querySelectorAll('.fopt').forEach(function(b){b.onclick=function(){cfg[b.parentNode.dataset.k]=b.dataset.v;sv('rdv2.shelf.cfg',cfg);draw();fp.hidden=false;m.querySelector('#ft').setAttribute('aria-expanded','true');};});
       function fg(lb,k,opts,cur){return '<div class="fg"><span class="fl">'+lb+'</span><div class="fs2" data-k="'+k+'">'+opts.map(function(o){return '<button class="btn fopt" type="button" data-v="'+o[0]+'" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>';}).join('')+'</div></div>';}
     }
     if(t==='bm'){var lb=BOOKS.filter(function(b){return bm(b.id);}).sort(function(a,b){return (bm(b.id).t||0)-(bm(a.id).t||0);});
@@ -106,7 +108,7 @@ P.shelf=function(m){
 /* ---------- 書海 ---------- */
 P.sea=function(m){
   function cats(){var o=[];BOOKS.forEach(function(b){if(o.indexOf(b.cat)<0)o.push(b.cat);});return o;}
-  function tags(){var o=[];BOOKS.forEach(function(b){b.tags.forEach(function(t){if(o.indexOf(t)<0)o.push(t);});});return o;}
+  function tags(){var o=[];BOOKS.forEach(function(b){btags(b).forEach(function(t){if(o.indexOf(t)<0)o.push(t);});});return o;}
   var h='<form class="sf" action="../search.html" method="get" role="search"><input name="q" type="search" placeholder="書名、作者、標籤或內文" autocomplete="off" aria-label="搜尋"><button class="btn go" type="submit">搜尋</button></form>';
   var cs=cats().map(function(c){var l=BOOKS.filter(function(b){return b.cat===c;});var hot=0;l.forEach(function(b){hot+=b.hot;});return {c:c,l:l,hot:hot};}).sort(function(a,b){return b.hot-a.hot;});
   h+=cs.map(function(g){var feat=g.l.slice().sort(function(a,b){return b.hot-a.hot;})[0];
@@ -126,7 +128,7 @@ P.sea=function(m){
 P.me=function(m){
   var GAP={dense:0,mid:.8,loose:1.7},LS={n:'0',w:'.05em',x:'.1em'};
   function seg(label,key,opts){return '<div class="setrow"><span class="lb">'+label+'</span><div class="seg" data-key="'+key+'">'+opts.map(function(o){return '<button class="btn opt" type="button" data-v="'+o[0]+'" aria-pressed="'+(String(S[key])===o[0])+'">'+(o[2]||'')+o[1]+'</button>';}).join('')+'</div></div>';}
-  function nick(){var n=ld('rd.nick','');return (typeof n==='string'&&n.trim())?n.trim().slice(0,12):'訪客讀者';}
+  function nick(){var n=ld('rdv2.nick','');return (typeof n==='string'&&n.trim())?n.trim().slice(0,12):'訪客讀者';}
   function draw(){
     var s=shelf();var ing=0,done=0,nbm=0;
     s.forEach(function(id){var p=prog(id);if(p.st==='ing')ing++;else if(p.st==='done')done++;if(bm(id))nbm++;});
@@ -144,19 +146,19 @@ P.me=function(m){
     h+='<h2 class="pg">資料</h2><p class="note">書架、書籤、閱讀紀錄與設定都只存在這個瀏覽器，沒有上傳。</p><div class="acts" style="padding:8px 0 0"><button class="btn ob" type="button" id="ex">匯出書架與設定</button><button class="btn ob" type="button" id="im">匯入</button></div><input type="file" id="imf" accept="application/json,.json" hidden><p class="note" id="imn"></p><button class="btn dng" type="button" data-w="hist">清除閱讀紀錄</button><button class="btn dng" type="button" data-w="shelf">清除書架與書籤</button><button class="btn dng" type="button" data-w="all">清除全部資料（含設定）</button>';
     m.innerHTML=h;applyTheme();
     var nkw=m.querySelector('#nkw');m.querySelector('#nke').onclick=function(){nkw.hidden=!nkw.hidden;if(!nkw.hidden)m.querySelector('#nki').focus();};
-    m.querySelector('#nks').onclick=function(){var v=m.querySelector('#nki').value.trim();if(v){sv('rd.nick',v);toast('已改名');draw();}};
+    m.querySelector('#nks').onclick=function(){var v=m.querySelector('#nki').value.trim();if(v){sv('rdv2.nick',v);toast('已改名');draw();}};
     m.querySelectorAll('.seg[data-key] .opt').forEach(function(b){b.onclick=function(){var k=b.parentNode.dataset.key;S[k]=b.dataset.v;if(k==='theme'&&b.dataset.v!=='dark')S.lastLight=b.dataset.v;saveS();draw();};});
     m.querySelector('#fd').onclick=function(){if(S.fs>14){S.fs--;saveS();draw();}};m.querySelector('#fu').onclick=function(){if(S.fs<28){S.fs++;saveS();draw();}};
     m.querySelector('#ex').onclick=function(){var o={app:'novel-site',v:1,data:{}};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('rd.')===0)o.data[k]=localStorage.getItem(k);}}catch(e){}
       var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='novel-site-backup.json';document.body.appendChild(a);a.click();a.remove();toast('已匯出');};
     var imf=m.querySelector('#imf'),imb=m.querySelector('#im'),pend=null;
     imb.onclick=function(){if(pend){var d=pend;pend=null;try{var del=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('rd.')===0)del.push(k);}del.forEach(function(k){localStorage.removeItem(k);});Object.keys(d).forEach(function(k){if(k.indexOf('rd.')===0)localStorage.setItem(k,d[k]);});}catch(e){}S=cleanS(ld('rd.settings',{}));toast('已匯入');draw();return;}imf.click();};
-    imf.onchange=function(){var f=imf.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||o.app!=='novel-site'||!o.data||typeof o.data!=='object')throw 0;var ks=Object.keys(o.data).filter(function(k){return k.indexOf('rd.')===0;});if(!ks.length)throw 0;ks.forEach(function(k){if(typeof o.data[k]!=='string')throw 0;var v=JSON.parse(o.data[k]);if(k==='rd.shelf'||k==='rd.q'){if(!Array.isArray(v)||v.some(function(x){return typeof x!=='string';}))throw 0;}else if(k==='rd.hist'){if(!Array.isArray(v)||v.some(function(x){return !x||typeof x!=='object'||typeof x.id!=='string'||!Number.isInteger(x.ch)||x.ch<0||typeof x.p!=='number'||typeof x.t!=='number';}))throw 0;}else if(k==='rd.settings'){if(!v||typeof v!=='object'||Array.isArray(v))throw 0;}else if(k==='rd.nick'){if(typeof v!=='string')throw 0;}else if(/^rd\.(pos|bm)\.[a-z0-9_-]+$/.test(k)){if(!v||typeof v!=='object'||Array.isArray(v)||!Number.isInteger(v.ch)||v.ch<0||typeof v.p!=='number'||v.p<0)throw 0;}else if(k==='rd.shelf.cfg'){if(!v||typeof v!=='object'||Array.isArray(v))throw 0;}else throw 0;});var n=ks.length;pend=o.data;imb.textContent='再按一次確認覆蓋';m.querySelector('#imn').textContent='檔案內有 '+n+' 筆資料。確認後會取代目前這個瀏覽器的書架、書籤、紀錄與設定。';setTimeout(function(){if(pend){pend=null;imb.textContent='匯入';m.querySelector('#imn').textContent='';}},8000);}catch(e){pend=null;toast('這不是有效的備份檔');}imf.value='';};r.readAsText(f);};
+    imf.onchange=function(){var f=imf.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||o.app!=='novel-site'||!o.data||typeof o.data!=='object')throw 0;var ks=Object.keys(o.data).filter(function(k){return k.indexOf('rd.')===0;});if(!ks.length)throw 0;ks.forEach(function(k){if(typeof o.data[k]!=='string')throw 0;var v=JSON.parse(o.data[k]);if(k==='rd.shelf'||k==='rd.q'){if(!Array.isArray(v)||v.some(function(x){return typeof x!=='string';}))throw 0;}else if(k==='rd.hist'){if(!Array.isArray(v)||v.some(function(x){return !x||typeof x!=='object'||typeof x.id!=='string'||!Number.isInteger(x.ch)||x.ch<0||typeof x.p!=='number'||typeof x.t!=='number';}))throw 0;}else if(k==='rd.settings'){if(!v||typeof v!=='object'||Array.isArray(v))throw 0;}else if(k==='rd.nick'||k==='rdv2.nick'){if(typeof v!=='string')throw 0;}else if(/^rd\.(pos|bm)\.[a-z0-9_-]+$/.test(k)){if(!v||typeof v!=='object'||Array.isArray(v)||!Number.isInteger(v.ch)||v.ch<0||typeof v.p!=='number'||v.p<0)throw 0;}else if(k==='rd.shelf.cfg'||k==='rdv2.shelf.cfg'||k==='rdv2.settings'){if(!v||typeof v!=='object'||Array.isArray(v))throw 0;}else throw 0;});var n=ks.length;pend=o.data;imb.textContent='再按一次確認覆蓋';m.querySelector('#imn').textContent='檔案內有 '+n+' 筆資料。確認後會取代目前這個瀏覽器的書架、書籤、紀錄與設定。';setTimeout(function(){if(pend){pend=null;imb.textContent='匯入';m.querySelector('#imn').textContent='';}},8000);}catch(e){pend=null;toast('這不是有效的備份檔');}imf.value='';};r.readAsText(f);};
     m.querySelectorAll('.dng').forEach(function(c){c.onclick=function(){if(!c.classList.contains('arm')){c.classList.add('arm');var t=c.textContent;c.dataset.t=t;c.textContent='再按一次確認清除';setTimeout(function(){c.classList.remove('arm');c.textContent=c.dataset.t;},4000);return;}
       var w=c.dataset.w;
       if(w==='hist')rm('rd.hist');
       if(w==='shelf'||w==='all'){rm('rd.shelf');BOOKS.forEach(function(x){rm('rd.bm.'+x.id);});}
-      if(w==='all'){BOOKS.forEach(function(x){rm('rd.pos.'+x.id);});rm('rd.hist');rm('rd.q');rm('rd.settings');rm('rd.nick');rm('rd.shelf.cfg');S=Object.assign({},DEF);}
+      if(w==='all'){BOOKS.forEach(function(x){rm('rd.pos.'+x.id);});rm('rd.hist');rm('rd.q');rm('rdv2.nick');rm('rdv2.shelf.cfg');rm('rdv2.settings');S=Object.assign({},DEF);}
       toast('已清除');draw();};});
   }
   draw();

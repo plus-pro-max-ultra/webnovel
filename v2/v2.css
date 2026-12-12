@@ -22,7 +22,9 @@
 .fg{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
 .fg:last-child{border-bottom:0}
 .fg .fl{flex:none;width:3.2em;font-size:13px;color:var(--sub);padding-top:7px}
-.fg .fs2{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+.fg .fs2{display:flex;flex-wrap:nowrap;gap:8px;flex:1;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fg .fs2::-webkit-scrollbar{display:none}
+.fg .fs2 .fopt{flex:none}
 .fopt{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;font-size:13px}
 .fopt[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
 
