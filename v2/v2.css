@@ -60,3 +60,7 @@
 .sync{border:1px dashed var(--line);border-radius:10px;padding:12px 14px;margin:14px 0 0;font-size:13px;color:var(--sub);line-height:1.65}
 .sync b{color:var(--fg);font-weight:700}
 .nked[hidden]{display:none}
+
+.vban{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--sub);border-bottom:1px dashed var(--line);padding:8px var(--side);line-height:1.6}
+.vban span{flex:1;min-width:0}
+.vb-x{flex:none;width:32px;height:32px;font-size:15px;color:var(--sub)}
