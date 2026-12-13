@@ -207,7 +207,7 @@ function jjFilters(b,c){var d=meta(b);if(c.isfinish&&c.isfinish!==(isDone(b)?'2'
   for(var key of Object.keys(c)){if(['isfinish','length','sort','plus','minus','plusAll','minusAll'].includes(key))continue;if(!Array.isArray(c[key])||!c[key].length)continue;var fv=d[key];if(!fv||!c[key].includes(fv))return false;}
   return (!c.plus?.length||c.plus[c.plusAll?'every':'some'](id=>d.tags.includes(id)))&&(!c.minus?.length||!c.minus[c.minusAll?'every':'some'](id=>d.tags.includes(id)));}
 function readFilters(u,cx){cx=cx||POOL.shan;var r={};for(var key of Object.keys(cx.FACETS))if(key!=='isfinish')r[key]=(u.get(key)||'').split(',').filter(x=>Object.hasOwn(cx.F[key],x));
-  r.isfinish=Object.hasOwn(cx.F.isfinish,u.get('isfinish'))?u.get('isfinish'):'';r.length=cx.LEN.some(x=>x[0]===u.get('length'))?u.get('length'):'';
+  r.isfinish=(cx.F.isfinish&&Object.hasOwn(cx.F.isfinish,u.get('isfinish')))?u.get('isfinish'):'';r.length=cx.LEN.some(x=>x[0]===u.get('length'))?u.get('length'):'';
   r.sort=['new','words','title'].includes(u.get('sort'))?u.get('sort'):'';for(var key of ['plus','minus'])r[key]=[...new Set((u.get(key)||'').split(',').filter(x=>cx.TM.has(x)))];r.plusAll=u.get('plusAll')==='1';r.minusAll=u.get('minusAll')==='1';return r;}
 function orderBooks(bs,mode){return bs.sort(mode==='words'?(a,b)=>b.words-a.words:mode==='title'?(a,b)=>a.title.localeCompare(b.title,'zh-TW'):(a,b)=>b.updated.localeCompare(a.updated)||a.title.localeCompare(b.title,'zh-TW'));}
 function filterForm(config,commit,opts,cx,sub){
