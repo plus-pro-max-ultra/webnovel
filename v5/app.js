@@ -62,7 +62,7 @@ function showToast(msg,act,fn){
 /* ---------- apply settings ---------- */
 function gapPx(){return S.gap==='dense'?0:S.gap==='mid'?S.fs*0.8:S.fs*1.7;}
 function applyVars(){
-  document.documentElement.style.zoom=S.zoom+'%';
+  document.documentElement.style.zoom=S.zoom+'%';document.documentElement.style.setProperty('--zcap',S.zoom==='100'?'560px':(56000/parseInt(S.zoom,10))+'px');
   var cz=(10000/parseInt(S.zoom,10))+'%';[settings,tocSheet,toast,document.getElementById('autop')].forEach(function(e){if(e)e.style.zoom=cz;});
   app.style.setProperty('--fs',S.fs+'px'); app.style.setProperty('--gap',gapPx().toFixed(2)+'px');
   app.style.setProperty('--ls',{n:'0',w:'.05em',x:'.1em'}[S.ls]||'0'); document.getElementById('turnrow').hidden=(S.mode!=='paged'); app.dataset.font=S.font; app.dataset.theme=S.theme; document.documentElement.dataset.theme=S.theme;

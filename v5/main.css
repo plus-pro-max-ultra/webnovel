@@ -62,7 +62,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .record strong,.result strong{font-size:15px;grid-column:1}.record span,.result span{color:var(--sub);font-size:13px;grid-column:1}.record svg,.result svg{grid-column:2;grid-row:1 / span 2;color:var(--sub)}
 .mark-row{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}.mark-row .record{border:0;flex:1}
 .primary{background:var(--accent);color:var(--bg);min-height:44px;border-radius:8px;font-weight:700;padding:0 16px}
-.sheet{--avail:var(--vvh,100dvh);--vb:max(0px,calc(var(--vh,100dvh) - var(--avail) - var(--vvy,0px)));position:fixed;inset:auto 0 var(--vb) 0;width:min(100%,560px);max-width:none;max-height:min(78dvh,calc(var(--avail) - 10px));margin:0 auto;padding:0;border:1px solid var(--line);border-bottom:0;border-radius:17px 17px 0 0;background:var(--bg);color:var(--fg);overflow:hidden}
+.sheet{--avail:var(--vvh,100dvh);--vb:max(0px,calc(var(--vh,100dvh) - var(--avail) - var(--vvy,0px)));position:fixed;inset:auto 0 var(--vb) 0;width:min(100%,var(--zcap,560px));max-width:none;max-height:min(78dvh,calc(var(--avail) - 10px));margin:0 auto;padding:0;border:1px solid var(--line);border-bottom:0;border-radius:17px 17px 0 0;background:var(--bg);color:var(--fg);overflow:hidden}
 .sheet[open]{display:flex;flex-direction:column}
 .sheet::backdrop{background:rgba(24,22,17,.4)}
 .modal-open{overflow:hidden;overscroll-behavior:none}

@@ -8,7 +8,7 @@ body{background:var(--outer,#d9d4c8)}
 @media (max-width:560px){html,body{background:var(--bg)}}
 body{margin:0;min-height:100vh;color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.6}
 [data-font=serif] body,body[data-font=serif]{--font:"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC","PMingLiU",serif}
-#wrap{max-width:560px;margin:0 auto;min-height:100vh;background:var(--noise) 0 0/200px 200px repeat,var(--bg);position:relative;padding-bottom:104px}
+#wrap{max-width:var(--zcap,560px);margin:0 auto;min-height:100vh;background:var(--noise) 0 0/200px 200px repeat,var(--bg);position:relative;padding-bottom:104px}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer}
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;transition:background-color .12s ease-out,transform .12s ease-out;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 .hd .ib svg,.tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .hd .bk{min-width:56px;height:44px;padding:0 8px 0 2px;margin-left:-6px;font-size:14px;gap:2px;color:var(--fg)}
 .bki{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.tabbar{background-image:var(--noise);background-size:200px 200px;position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;max-width:560px;margin:0 auto;height:56px;background:var(--bg);border-top:1px solid var(--line)}
+.tabbar{background-image:var(--noise);background-size:200px 200px;position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;max-width:var(--zcap,560px);margin:0 auto;height:56px;background:var(--bg);border-top:1px solid var(--line)}
 .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--sub)}
 .tabbar a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .tabbar a[aria-current=page]{color:var(--fg);font-weight:700}

@@ -27,7 +27,7 @@ function mirror(){
 mirror();
 var S=cleanS(ld('rdv5.settings',DEF));
 function saveS(){sv('rdv5.settings',S);}
-function applyTheme(){document.documentElement.style.zoom=S.zoom+'%';document.documentElement.dataset.theme=S.theme;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.documentElement.dataset.font=S.font;
+function applyTheme(){document.documentElement.style.zoom=S.zoom+'%';document.documentElement.style.setProperty('--zcap',S.zoom==='100'?'560px':(56000/parseInt(S.zoom,10))+'px');document.documentElement.dataset.theme=S.theme;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.documentElement.dataset.font=S.font;
   var w=document.getElementById('wrap');if(w)w.style.setProperty('--font',S.font==='serif'?'"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC","PMingLiU",serif':'');}
 function btags(b){var tm=POOL[poolOf(b)].TM;return meta(b).tags.map(id=>tm.get(id)?.[1]).filter(Boolean);}
 function shelf(){return arr(ld('rdv5.shelf',[])).filter(function(id){return typeof id==='string'&&!!by(id);});}
