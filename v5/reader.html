@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>閱讀</title>
+<meta name="theme-color" content="#FAF7F0">
+<link rel="stylesheet" href="style.css">
+<script>try{var _s=JSON.parse(localStorage.getItem("rdv5.settings"));if(_s&&_s.theme)document.documentElement.dataset.theme=_s.theme}catch(e){}</script>
+</head>
+<body>
+<div id="app" data-theme="paper">
+  <main id="reader" aria-label="閱讀區"></main>
+
+  <header id="topbar" class="bar top" aria-hidden="true">
+    <button id="backbtn" class="btn tbtn bk" type="button" aria-label="返回書籍頁"><svg class="bki" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg>返回</button>
+    <span id="ctitle" class="ct"></span>
+    <button id="bmbtn" class="btn tbtn" type="button">加入書籤</button>
+  </header>
+  <footer id="botbar" class="bar bot" aria-hidden="true">
+    <button id="tocbtn" class="btn tbtn" type="button">目錄</button>
+    <button id="setbtn" class="btn tbtn" type="button">設定</button>
+    <button id="autobtn" class="btn tbtn" type="button">自動</button>
+    <button id="nightbtn" class="btn tbtn" type="button">夜間</button>
+  </footer>
+
+  <button id="nextfix" class="btn nextfix" type="button" hidden><span class="nl"><small>下一章</small><b></b></span><i aria-hidden="true">→</i></button>
+
+  <div id="autop" class="autop" hidden aria-label="自動捲動控制">
+    <button id="apause" class="btn ab" type="button">暫停</button>
+    <button id="astop" class="btn ab" type="button">停止</button>
+    <div class="aspd"><button id="aslow" class="btn ab sm" type="button" aria-label="減速">−</button><span id="aval">速度 3</span><button id="afast" class="btn ab sm" type="button" aria-label="加速">+</button></div>
+  </div>
+
+  <div id="scrim"></div>
+
+  <section id="settings" class="sheet" aria-hidden="true" aria-label="閱讀設定">
+    <div class="grab"></div>
+    <div class="sheet-head"><h3 class="sh">設定</h3><button id="setdone" class="btn lk" type="button">完成</button></div>
+    <h4 class="sgroup">外觀</h4>
+    <div class="row"><span class="lb">主題</span>
+      <div class="seg" data-key="theme">
+        <button class="btn opt sw" type="button" data-v="paper"><i class="dot" style="background:#FAF7F0"></i>紙白</button>
+        <button class="btn opt sw" type="button" data-v="cream"><i class="dot" style="background:#F1E6CC"></i>米色</button>
+        <button class="btn opt sw" type="button" data-v="dark"><i class="dot" style="background:#1B1B1B"></i>深灰</button>
+      </div></div>
+    <div class="prev" id="setprev"><p>他推開門的時候，雨已經停了。</p><p>巷口的燈還亮著，照出一地碎光。</p></div>
+    <h4 class="sgroup">閱讀</h4>
+    <div class="row"><span class="lb">頁面</span>
+      <div class="seg" data-key="mode">
+        <button class="btn opt" type="button" data-v="scroll"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="2.5" width="10" height="15" rx="2"/><path d="M10 6v8M8 8l2-2 2 2M8 12l2 2 2-2"/></svg>捲軸</button>
+        <button class="btn opt" type="button" data-v="paged"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5q4-1.6 8 .6 4-2.2 8-.6v10.5q-4-1.5-8 .6-4-2.1-8-.6z"/><path d="M10 5.6v10.5"/></svg>書頁</button>
+      </div></div>
+    <div class="row" id="turnrow"><span class="lb">翻頁</span>
+      <div class="seg" data-key="turn">
+        <button class="btn opt" type="button" data-v="slide"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="5" width="8" height="10" rx="1.5"/><path d="M12.5 5h4a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-4"/></svg>連續</button>
+        <button class="btn opt" type="button" data-v="cover"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="3.5" width="10" height="12" rx="1.5"/><rect x="2.5" y="6" width="10" height="12" rx="1.5" fill="var(--sheet)"/></svg>覆蓋</button>
+        <button class="btn opt" type="button" data-v="curl"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 3h11v8.5l-5 5.5h-6z"/><path d="M15.5 11.5h-5V17"/></svg>翻頁</button>
+      </div></div>
+    <div class="row"><span class="lb">字級</span>
+      <div class="seg fs">
+        <button id="fsdn" class="btn opt" type="button" aria-label="縮小字級">A−</button>
+        <span id="fsval" class="val">17</span>
+        <button id="fsup" class="btn opt" type="button" aria-label="放大字級">A+</button>
+      </div></div>
+    <div class="row"><span class="lb">段距</span>
+      <div class="seg" data-key="gap">
+        <button class="btn opt" type="button" data-v="dense">密</button>
+        <button class="btn opt" type="button" data-v="mid">中</button>
+        <button class="btn opt" type="button" data-v="loose">鬆</button>
+      </div></div>
+    <div class="row"><span class="lb">字距</span>
+      <div class="seg" data-key="ls">
+        <button class="btn opt" type="button" data-v="n">標準</button>
+        <button class="btn opt" type="button" data-v="w">寬</button>
+        <button class="btn opt" type="button" data-v="x">更寬</button>
+      </div></div>
+    <div class="row"><span class="lb">字體</span>
+      <div class="seg" data-key="font">
+        <button class="btn opt" type="button" data-v="sans">黑體</button>
+        <button class="btn opt" type="button" data-v="serif">宋體</button>
+      </div></div>
+    <div class="row"><span class="lb">文字</span>
+      <div class="seg" data-key="script">
+        <button class="btn opt" type="button" data-v="trad">繁</button>
+        <button class="btn opt" type="button" data-v="simp">簡</button>
+      </div></div>
+    <div class="row" id="awrow" hidden><span class="lb">長亮</span>
+      <div class="seg" data-key="awake" aria-describedby="awnote">
+        <button class="btn opt" type="button" data-v="off">關</button>
+        <button class="btn opt" type="button" data-v="on">開</button>
+      </div></div>
+    <p id="awnote" class="note" role="status" hidden></p>
+    <div class="row"><span class="lb">整體縮放</span>
+      <div class="seg" data-key="zoom">
+        <button class="btn opt" type="button" data-v="100" aria-label="整體縮放 100%">100</button>
+        <button class="btn opt" type="button" data-v="85" aria-label="整體縮放 85%">85</button>
+        <button class="btn opt" type="button" data-v="75" aria-label="整體縮放 75%">75</button>
+        <button class="btn opt" type="button" data-v="50" aria-label="整體縮放 50%">50</button>
+      </div></div>
+    <p class="note">等比例縮放整個閱讀介面（含工具列與設定），效果等同瀏覽器的頁面縮放；字級等閱讀設定獨立保留。</p>
+    <div class="row"><span class="lb">捲動速度</span>
+      <div class="seg fs">
+        <button id="aspdn" class="btn opt" type="button" aria-label="降低捲動速度">−</button>
+        <span id="aspval" class="val">3</span>
+        <button id="aspup" class="btn opt" type="button" aria-label="提高捲動速度">+</button>
+      </div></div>
+  </section>
+
+  <section id="toc" class="sheet" aria-hidden="true">
+    <div class="grab"></div>
+    <h3 class="sh">目錄</h3>
+    <div id="toclist"></div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"><span id="toasttext"></span><button id="toastact" class="btn" type="button" hidden>重試</button></div>
+</div>
+<script src="data.js"></script>
+<script src="s2t.js"></script>
+<script src="app.js?v=5"></script>
+</body>
+</html>
