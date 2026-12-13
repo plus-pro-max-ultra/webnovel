@@ -82,12 +82,12 @@
         <button class="btn opt" type="button" data-v="trad">繁</button>
         <button class="btn opt" type="button" data-v="simp">簡</button>
       </div></div>
-      <div class="row"><span class="lb">長亮</span>
-      <div class="seg" data-key="awake">
+    <div class="row" id="awrow" hidden><span class="lb">長亮</span>
+      <div class="seg" data-key="awake" aria-describedby="awnote">
         <button class="btn opt" type="button" data-v="off">關</button>
         <button class="btn opt" type="button" data-v="on">開</button>
       </div></div>
-    <p id="awnote" class="note" hidden>這個瀏覽器不支援螢幕長亮。</p>
+    <p id="awnote" class="note" role="status" hidden></p>
     <div class="row"><span class="lb">捲動速度</span>
       <div class="seg fs">
         <button id="aspdn" class="btn opt" type="button" aria-label="降低捲動速度">−</button>
@@ -106,6 +106,6 @@
 </div>
 <script src="data.js"></script>
 <script src="s2t.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

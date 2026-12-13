@@ -67,6 +67,7 @@ function applyVars(){
   document.getElementById('fsval').textContent=S.fs;var ab=document.getElementById('autobtn');ab.style.display=S.mode==='scroll'?'':'none';var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.getElementById('aspval').textContent=S.asp;document.getElementById('aval').textContent='速度 '+S.asp;
   var segs=document.querySelectorAll('.seg[data-key]');
   for(var i=0;i<segs.length;i++){var k=segs[i].dataset.key,bs=segs[i].querySelectorAll('.opt');
+    if(k==='awake')continue;
     for(var j=0;j<bs.length;j++)bs[j].setAttribute('aria-pressed',String(bs[j].dataset.v===String(S[k])));}
 }
 
@@ -298,15 +299,49 @@ bmbtn.addEventListener('click',function(){
 });
 
 /* ---------- 長亮 ---------- */
-var wl=null, wlOk=('wakeLock' in navigator);
-function applyWake(){
-  document.getElementById('awnote').hidden=wlOk;
-  if(S.awake==='on'&&wlOk){
-    if(wl)return;
-    navigator.wakeLock.request('screen').then(function(l){wl=l;l.addEventListener('release',function(){wl=null;});},function(){wl=null;showToast('無法啟用長亮');});
-  }else if(wl){wl.release();wl=null;}
+var wl=null, wlPending=false, wlWanted=0, wlAway=false, wlRetry=false;
+var wlRow=document.getElementById('awrow'), wlNote=document.getElementById('awnote');
+var wlOn=wlRow.querySelector('[data-v="on"]'), wlOff=wlRow.querySelector('[data-v="off"]');
+var wlPolicy=document.permissionsPolicy||document.featurePolicy;
+var wlOk=!!(window.isSecureContext&&navigator.wakeLock&&typeof navigator.wakeLock.request==='function'&&
+  (!wlPolicy||!wlPolicy.features||wlPolicy.features().indexOf('screen-wake-lock')<0||wlPolicy.allowsFeature('screen-wake-lock')));
+function wakeVisible(){return !wlAway&&document.visibilityState==='visible';}
+function paintWake(){
+  var active=!!(wl&&!wl.released);
+  wlRow.hidden=!wlOk;
+  wlOn.setAttribute('aria-pressed',String(active));
+  wlOff.setAttribute('aria-pressed',String(!active));
+  var text=wlOk?(active?'螢幕長亮使用中':wlRetry?'未能啟用長亮，可再按「開」重試。':S.awake==='on'&&wlPending?'正在啟用…':S.awake==='on'?'長亮已暫停，可再按「開」重試。':''):'';
+  wlNote.textContent=text;wlNote.hidden=!text;
 }
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')applyWake();});
+function releaseWake(){
+  wlWanted++;
+  var lock=wl;wl=null;
+  if(lock&&!lock.released)lock.release().catch(function(){});
+  paintWake();
+}
+async function applyWake(){
+  if(!wlOk||S.awake!=='on'||!wakeVisible()||wlPending||(wl&&!wl.released)){paintWake();return;}
+  var request=wlWanted;
+  wlPending=true;wlRetry=false;paintWake();
+  try{
+    var lock=await navigator.wakeLock.request('screen');
+    if(request!==wlWanted||S.awake!=='on'||!wakeVisible()){
+      if(!lock.released)await lock.release();
+    }else if(!lock.released){
+      wl=lock;
+      lock.addEventListener('release',function(){if(wl===lock){wl=null;paintWake();}},{once:true});
+    }
+  }catch(e){
+    if(request===wlWanted&&wakeVisible()&&S.awake==='on')wlRetry=true;
+  }finally{
+    wlPending=false;paintWake();
+    if(request!==wlWanted&&S.awake==='on'&&wakeVisible())applyWake();
+  }
+}
+document.addEventListener('visibilitychange',function(){if(wakeVisible())applyWake();else releaseWake();});
+window.addEventListener('pagehide',function(){wlAway=true;releaseWake();});
+window.addEventListener('pageshow',function(e){wlAway=false;if(e.persisted)applyWake();});
 /* ---------- 自動捲動 ---------- */
 var autoOn=false, autoPaused=false, autoRaf=0, autoLast=0, autoAcc=0;
 var autop=document.getElementById('autop'), apause=document.getElementById('apause');
@@ -341,8 +376,14 @@ settings.addEventListener('click',function(e){
   var seg=b.parentNode;
   if(b.id==='fsdn'||b.id==='fsup'){var n=S.fs+(b.id==='fsup'?1:-1);if(n<14||n>28)return;S.fs=n;saveS();applyVars();relayout();return;}
   if(b.id==='aspdn'||b.id==='aspup'){setSpeed(S.asp+(b.id==='aspup'?1:-1));return;}
-  var k=seg.dataset.key,v=b.dataset.v; if(!k||S[k]===v)return;
-  if(k==='awake'){S.awake=v;saveS();applyVars();applyWake();return;}
+  var k=seg.dataset.key,v=b.dataset.v;
+  if(k==='awake'){
+    if(!wlOk)return;
+    S.awake=v;saveS();wlRetry=false;
+    if(v==='off')releaseWake();else applyWake();
+    return;
+  }
+  if(!k||S[k]===v)return;
   if(k==='theme'){setTheme(v,b);return;}
   S[k]=v;saveS();applyVars();
   if(k==='mode'){autoStop();render(pos.ch,pos.p);}else if(k!=='turn')relayout();
