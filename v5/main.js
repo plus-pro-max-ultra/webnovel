@@ -27,7 +27,7 @@ function mirror(){
 mirror();
 var S=cleanS(ld('rdv5.settings',DEF));
 function saveS(){sv('rdv5.settings',S);}
-function applyTheme(){document.documentElement.dataset.theme=S.theme;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.documentElement.dataset.font=S.font;
+function applyTheme(){document.documentElement.style.zoom=S.zoom+'%';document.documentElement.dataset.theme=S.theme;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.documentElement.dataset.font=S.font;
   var w=document.getElementById('wrap');if(w)w.style.setProperty('--font',S.font==='serif'?'"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC","PMingLiU",serif':'');}
 function btags(b){var tm=POOL[poolOf(b)].TM;return meta(b).tags.map(id=>tm.get(id)?.[1]).filter(Boolean);}
 function shelf(){return arr(ld('rdv5.shelf',[])).filter(function(id){return typeof id==='string'&&!!by(id);});}
@@ -86,7 +86,7 @@ function panel(title,html,opts){
   var prev=document.activeElement,d=document.createElement('dialog');
   d.className='sheet'+(opts.search?' search-sheet':'');d.setAttribute('aria-labelledby','sheet-title');
   d.innerHTML='<div class="sheethead"><h2 id="sheet-title">'+esc(title)+'</h2><button type="button" class="btn icon close" aria-label="關閉">'+svg('close')+'</button></div>'+html;
-  document.body.appendChild(d);var unfit=viewport(d);d.querySelector('.close').onclick=()=>d.close();
+  d.style.zoom=(10000/parseInt(S.zoom,10))+'%';document.body.appendChild(d);var unfit=viewport(d);d.querySelector('.close').onclick=()=>d.close();
   d.addEventListener('click',e=>{if(e.target!==d)return;var r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();});
   d.addEventListener('close',()=>{unfit();d.remove();document.documentElement.classList.remove('modal-open');if(prev&&prev.isConnected)prev.focus({preventScroll:true});else document.getElementById('gear')?.focus({preventScroll:true});if(opts.onclose)opts.onclose();});
   if(opts.search){var start;d.querySelector('.sheethead').addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!e.target.closest('button')){start=e.clientY;e.currentTarget.setPointerCapture(e.pointerId);}});d.querySelector('.sheethead').addEventListener('pointerup',e=>{if(start!=null&&e.clientY-start>44)d.close();start=null;});d.querySelector('.sheethead').addEventListener('pointercancel',()=>{start=null;});}
@@ -247,7 +247,7 @@ function jjDiscovery(m,pool){
   document.getElementById('seaFilter').onclick=()=>filterForm(filters,state=>{location.href=seaURL({...current,...encode(state)},cx.file);},{books:all},cx,g?{group:g,current:c}:null);
   const browse=(group,sub)=>seaURL({...current,...encode(filters),g:group,c:sub},cx.file);
   const channels='<nav class="categories sea-channels c'+Object.keys(cx.CH).length+'" aria-label="作品分類">'+[['','全部作品'],...Object.entries(cx.CH).map(([id,[label]])=>[id,label])].map(([id,label])=>jpill(label,browse(id,''),id===g)).join('')+'</nav>';
-  m.innerHTML=channels+'<section class="sea-results" aria-labelledby="sea-result-title"><h2 id="sea-result-title" class="sea-result-title">'+list.length+' 本作品</h2>'+(active?'<div class="jj-active"><span>'+esc(chips.join(' · ')||'已套用排序或篩選')+'</span>'+jlink('清除',seaURL(current,cx.file))+'</div>':'')+(list.length?'<div class="tilegrid sea-grid">'+list.map(b=>tileJJ(b,true)).join('')+'</div>':empty('沒有符合的作品，可改選分類或調整篩選。'))+'</section>';
+  m.innerHTML=channels+'<section class="sea-results" aria-labelledby="sea-result-title"><h2 id="sea-result-title" class="sea-result-title">'+list.length+' 本作品</h2>'+(active?'<div class="jj-active"><span>'+esc(chips.join(' · ')||'已套用排序或篩選')+'</span>'+jlink('清除',seaURL(current,cx.file))+'</div>':'')+(list.length?'<div class="tilegrid sea-grid">'+list.map(b=>tileJJ(b,true)).join('')+'</div>':empty(all.length?'沒有符合的作品，可改選分類或調整篩選。':'這裡還沒有收錄作品。'))+'</section>';
   repairCovers(m);if(qs('q'))searchSheet(qs('q'),pool);
 }
 function privateList(key){return [...new Set(arr(ld('rdv5.'+key,[])).filter(id=>typeof id==='string'&&by(id)))];}
@@ -310,7 +310,7 @@ function settings(){
   function seg(label,key,opts){return '<div class="setrow"><span class="lb">'+label+'</span><div class="seg" data-key="'+key+'">'+opts.map(o=>'<button class="btn opt" type="button" data-v="'+o[0]+'" aria-pressed="'+(String(S[key])===o[0])+'">'+o[1]+'</button>').join('')+'</div></div>';}
   function draw(focus){
     var y=body.scrollTop;
-    body.innerHTML='<h3>外觀</h3>'+seg('主題','theme',[['paper','紙白'],['cream','米色'],['dark','深灰']])+'<h3>閱讀偏好</h3>'+seg('頁面','mode',[['scroll','捲軸'],['paged','書頁']])+(S.mode==='paged'?seg('翻頁','turn',[['slide','連續'],['cover','覆蓋'],['curl','翻頁']]):'')+'<div class="setrow"><span class="lb">字級</span><div class="seg fs"><button class="btn opt" type="button" id="fd" aria-label="縮小字級"'+(S.fs===14?' disabled':'')+'>A−</button><span class="val">'+S.fs+'</span><button class="btn opt" type="button" id="fu" aria-label="放大字級"'+(S.fs===28?' disabled':'')+'>A+</button></div></div>'+seg('段距','gap',[['dense','密'],['mid','中'],['loose','鬆']])+seg('字距','ls',[['n','標準'],['w','寬'],['x','更寬']])+seg('字體','font',[['sans','黑體'],['serif','宋體']])+'<div class="prev" style="--fs:'+S.fs+'px;--gap:'+(S.fs*GAP[S.gap]).toFixed(1)+'px;--ls:'+LS[S.ls]+'"><p>他推開門的時候，雨已經停了。</p><p>巷口的燈還亮著，照出一地碎光。</p></div><p class="quiet">這些設定與閱讀頁共用。</p><p class="quiet"><a class="lk" href="settings.html">更多設定：文字簡繁、長亮、捲動速度、資料管理</a></p>';
+    body.innerHTML='<h3>外觀</h3>'+seg('主題','theme',[['paper','紙白'],['cream','米色'],['dark','深灰']])+seg('整體縮放','zoom',[['100','100'],['85','85'],['75','75'],['50','50']])+'<h3>閱讀偏好</h3>'+seg('頁面','mode',[['scroll','捲軸'],['paged','書頁']])+(S.mode==='paged'?seg('翻頁','turn',[['slide','連續'],['cover','覆蓋'],['curl','翻頁']]):'')+'<div class="setrow"><span class="lb">字級</span><div class="seg fs"><button class="btn opt" type="button" id="fd" aria-label="縮小字級"'+(S.fs===14?' disabled':'')+'>A−</button><span class="val">'+S.fs+'</span><button class="btn opt" type="button" id="fu" aria-label="放大字級"'+(S.fs===28?' disabled':'')+'>A+</button></div></div>'+seg('段距','gap',[['dense','密'],['mid','中'],['loose','鬆']])+seg('字距','ls',[['n','標準'],['w','寬'],['x','更寬']])+seg('字體','font',[['sans','黑體'],['serif','宋體']])+'<div class="prev" style="--fs:'+S.fs+'px;--gap:'+(S.fs*GAP[S.gap]).toFixed(1)+'px;--ls:'+LS[S.ls]+'"><p>他推開門的時候，雨已經停了。</p><p>巷口的燈還亮著，照出一地碎光。</p></div><p class="quiet">這些設定與閱讀頁共用。</p><p class="quiet"><a class="lk" href="settings.html">更多設定：文字簡繁、長亮、捲動速度、資料管理</a></p>';
     body.scrollTop=y;
     body.querySelectorAll('[data-v]').forEach(el=>el.onclick=()=>{var k=el.parentNode.dataset.key;S[k]=el.dataset.v;if(k==='theme'&&S.theme!=='dark')S.lastLight=S.theme;saveS();applyTheme();draw('[data-key="'+k+'"] [data-v="'+el.dataset.v+'"]');});
     body.querySelector('#fd').onclick=()=>{if(S.fs>14){S.fs--;saveS();draw(S.fs===14?'#fu':'#fd');}};

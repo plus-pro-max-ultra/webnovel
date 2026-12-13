@@ -62,7 +62,9 @@ function showToast(msg,act,fn){
 /* ---------- apply settings ---------- */
 function gapPx(){return S.gap==='dense'?0:S.gap==='mid'?S.fs*0.8:S.fs*1.7;}
 function applyVars(){
-  app.style.zoom=S.zoom+'%';app.style.setProperty('--fs',S.fs+'px'); app.style.setProperty('--gap',gapPx().toFixed(2)+'px');
+  document.documentElement.style.zoom=S.zoom+'%';
+  var cz=(10000/parseInt(S.zoom,10))+'%';[settings,tocSheet,toast,document.getElementById('autop')].forEach(function(e){if(e)e.style.zoom=cz;});
+  app.style.setProperty('--fs',S.fs+'px'); app.style.setProperty('--gap',gapPx().toFixed(2)+'px');
   app.style.setProperty('--ls',{n:'0',w:'.05em',x:'.1em'}[S.ls]||'0'); document.getElementById('turnrow').hidden=(S.mode!=='paged'); app.dataset.font=S.font; app.dataset.theme=S.theme; document.documentElement.dataset.theme=S.theme;
   document.getElementById('fsval').textContent=S.fs;var ab=document.getElementById('autobtn');ab.style.display=S.mode==='scroll'?'':'none';var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.getElementById('aspval').textContent=S.asp;document.getElementById('aval').textContent='速度 '+S.asp;
   var segs=document.querySelectorAll('.seg[data-key]');
