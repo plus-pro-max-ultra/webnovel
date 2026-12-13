@@ -107,3 +107,5 @@ window.SITE={run:function(name,opt){applyTheme();opt=opt||{};var m=shell(name,op
     var tk=0;window.addEventListener('scroll',function(){if(tk)return;tk=requestAnimationFrame(function(){tk=0;tb.hidden=window.scrollY<window.innerHeight;});},{passive:true});}
   }};
 })();
+
+// v5-build2
