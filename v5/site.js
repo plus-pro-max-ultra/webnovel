@@ -13,7 +13,7 @@ function arr(v){return Array.isArray(v)?v:[];}
 function okPos(id,v){var b=by(id);return !!(b&&v&&typeof v==='object'&&Number.isInteger(v.ch)&&v.ch>=0&&v.ch<b.chapters.length&&typeof v.p==='number'&&isFinite(v.p)&&v.p>=0);}
 var S=cleanS(ld('rdv5.settings',{}));
 function saveS(){sv('rdv5.settings',S);}
-function applyTheme(){document.documentElement.style.zoom=S.zoom+'%';document.documentElement.style.setProperty('--zcap',S.zoom==='100'?'560px':(56000/parseInt(S.zoom,10))+'px');document.documentElement.dataset.theme=S.theme;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.documentElement.dataset.font=S.font;
+function applyTheme(){document.documentElement.style.zoom=S.zoom+'%';document.documentElement.style.setProperty('--zcap',S.zoom==='100'?'560px':(56000/parseInt(S.zoom,10))+'px');var w=document.getElementById('wrap');if(w)w.style.minHeight=S.zoom==='100'?'':(10000/parseInt(S.zoom,10))+'dvh';document.documentElement.dataset.theme=S.theme;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.documentElement.dataset.font=S.font;
   var w=document.getElementById('wrap');if(w)w.style.setProperty('--font',S.font==='serif'?'"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC","PMingLiU",serif':'');}
 // migrate old single-book keys
 (function(){try{if(localStorage.getItem('rdv5.pos')&&!localStorage.getItem('rdv5.pos.yuhou')){localStorage.setItem('rdv5.pos.yuhou',localStorage.getItem('rdv5.pos'));localStorage.removeItem('rdv5.pos');}
