@@ -50,7 +50,7 @@ function qs(k){return new URLSearchParams(location.search).get(k);}
 function bookURL(id){return 'book.html?id='+encodeURIComponent(id);}
 function readerURL(id,ch,p){return 'reader.html?book='+encodeURIComponent(id)+'&ch='+ch+(p!=null?'&p='+p:'');}
 function empty(msg){return '<p class="quiet">'+esc(msg)+'</p>';}
-var ICON={search:'<circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/>',shelf:'<path d="M4 3h5v14H4zM11 5h5v12h-5z"/>',shan:'<path d="M10 5C7.5 3.2 5 3.2 2.5 4v7.8c2.5-.8 5-.8 7.5 1 2.5-1.8 5-1.8 7.5-1V4c-2.5-.8-5-.8-7.5 1v7.8M2.5 16.5 6 12.5l2.2 2.4 3.3-4.4 4 6"/>',sea:'<path d="M10 5C7.5 3.2 5 3.2 2.5 4v7.8c2.5-.8 5-.8 7.5 1 2.5-1.8 5-1.8 7.5-1V4c-2.5-.8-5-.8-7.5 1v7.8M2 16q2-1.8 4 0t4 0 4 0 4 0"/>',me:'<circle cx="10" cy="7" r="3.2"/><path d="M4.5 17c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/>',chev:'<path d="M7 5l5 5-5 5"/>',back:'<path d="M12 4l-6 6 6 6"/>',plus:'<path d="M4 10h12M10 4v12"/>',close:'<path d="M5 5l10 10M15 5L5 15"/>',gear:'<circle cx="10" cy="10" r="2.45"/><path d="M8.5 2.6h3l.55 2.1 1 .58 2.1-.55 1.5 2.6-1.53 1.55v1.25l1.53 1.55-1.5 2.6-2.1-.55-1 .58-.55 2.1h-3l-.55-2.1-1-.58-2.1.55-1.5-2.6 1.53-1.55V8.88L3.35 7.33l1.5-2.6 2.1.55 1-.58z"/>'};
+var ICON={search:'<circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/>',shelf:'<path d="M4 3h5v14H4zM11 5h5v12h-5z"/>',shan:'<path d="M10 5C7.5 3.2 5 3.2 2.5 4v7.8c2.5-.8 5-.8 7.5 1 2.5-1.8 5-1.8 7.5-1V4c-2.5-.8-5-.8-7.5 1v7.8M2.5 16.5 6 12.5l2.2 2.4 3.3-4.4 4 6"/>',filter:'<path d="M3 4.5h14l-5.4 6.3v5.2l-3.2-1.8v-3.4L3 4.5z"/>',sea:'<path d="M10 5C7.5 3.2 5 3.2 2.5 4v7.8c2.5-.8 5-.8 7.5 1 2.5-1.8 5-1.8 7.5-1V4c-2.5-.8-5-.8-7.5 1v7.8M2 16q2-1.8 4 0t4 0 4 0 4 0"/>',me:'<circle cx="10" cy="7" r="3.2"/><path d="M4.5 17c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/>',chev:'<path d="M7 5l5 5-5 5"/>',back:'<path d="M12 4l-6 6 6 6"/>',plus:'<path d="M4 10h12M10 4v12"/>',close:'<path d="M5 5l10 10M15 5L5 15"/>',gear:'<circle cx="10" cy="10" r="2.45"/><path d="M8.5 2.6h3l.55 2.1 1 .58 2.1-.55 1.5 2.6-1.53 1.55v1.25l1.53 1.55-1.5 2.6-2.1-.55-1 .58-.55 2.1h-3l-.55-2.1-1-.58-2.1.55-1.5-2.6 1.53-1.55V8.88L3.35 7.33l1.5-2.6 2.1.55 1-.58z"/>'};
 function svg(n){return '<svg viewBox="0 0 20 20" aria-hidden="true">'+ICON[n]+'</svg>';}
 var TABS=[['shelf','index.html','書架'],['shan','shan.html','書山'],['sea','sea.html','書海'],['me','me.html','書友']];
 function shell(name){
@@ -167,19 +167,25 @@ var WORK={
   shitang:{yc:'1',xx:'5',sd:'1',lx:'16',mainview:'2',c:['nocp0','nocpf'],tags:['99','268','265','175']},
   ebbstation:{yc:'1',xx:'5',sd:'4',lx:'3',mainview:'2',c:['nocp0','nocpf'],tags:['144','128','265']}
 };
-var SUBS={isekai:['異世界轉生・轉移','異世界'],sword:['劍與魔法','劍魔法'],guild:['冒險者・公會','冒險者'],dungeon:['迷宮探索','迷宮'],wars:['戰記・王國','戰記'],romcom:['學園戀愛','學戀'],club:['社團・群像','社團'],sport:['競技・運動','運動'],idol:['演藝・偶像','偶像'],osana:['青梅竹馬','青梅'],tsun:['傲嬌冤家','傲嬌'],harem:['後宮','後宮'],yuribl:['百合・BL','百合BL'],vrmmo:['線上遊戲','VRMMO'],future:['近未來・超能力','近未來'],mecha:['機甲・戰艦','機甲'],space:['宇宙・時間','宇宙'],detect:['推理・密室','推理'],kaidan:['靈異・怪談','怪談'],panic:['驚悚・求生','驚悚'],slow:['慢活・領地','慢活'],food:['美食・料理','美食'],work:['職場・社會人','職場'],family:['溫馨・家族','家族']};
-var CHS={fantasy:['奇幻',['isekai','sword','guild','dungeon','wars']],school:['校園',['romcom','club','sport','idol']],love:['戀愛',['osana','tsun','harem','yuribl']],sf:['科幻',['vrmmo','future','mecha','space']],mystery:['懸疑',['detect','kaidan','panic']],slice:['日常',['slow','food','work','family']]};
+var SUBS={};TS.forEach(t=>{SUBS[t[0]]=[t[1],t[1]];});
+var CHS={
+  daily:['日常系',['L3','L13','L1','L17','L33','L47','L40','L50','L53','L42','L9','L48','L58','L51','L52','L34']],
+  fantasy:['幻想系',['L5','L6','L7','L8','L12','L11','L18','L26','L24','L36','L30','L45','L38']],
+  dark:['黑深殘',['L22','L31','L19','L49','L39','L41','L28']],
+  char:['人物屬性',['L14','L20','L25','L21','L27','L10','L55','L57','L15','L16','L37','L35','L56']],
+  special:['特殊屬性',['L2','L4','L46','L29','L54','L23','L43','L32','L44','L60','L59']]
+};
 var WORKS={
-  henkyou:{src:'1',lead:'1',world:'2',genre:'6',c:['isekai','slow','food'],tags:['L1','L11','L12','L50','L51','L59']},
-  nanakyou:{src:'1',lead:'3',world:'1',genre:'10',c:['club'],tags:['L27','L29','L62','L57','L56','L73','L74']},
-  shiniyo:{src:'1',lead:'1',world:'1',genre:'1',c:['tsun'],tags:['L71','L72','L31','L61','L60']},
-  frontier:{src:'1',lead:'1',world:'4',genre:'3',c:['vrmmo'],tags:['L39','L40','L20','L21','L7']},
-  akuya:{src:'1',lead:'2',world:'3',genre:'9',c:['isekai','slow'],tags:['L9','L1','L61','L60','L12']}
+  henkyou:{region:'1',prog:'2',anime:'2',c:['L5','L6','L34','L47','L42'],tags:['L5','L6','L34','L47','L42']},
+  nanakyou:{region:'1',prog:'5',anime:'2',c:['L3','L13','L48','L53'],tags:['L3','L13','L48','L53']},
+  shiniyo:{region:'1',prog:'2',anime:'2',c:['L1','L9','L20','L54'],tags:['L1','L9','L20','L54']},
+  frontier:{region:'1',prog:'3',anime:'2',c:['L45','L8','L24','L54'],tags:['L45','L8','L24','L54']},
+  akuya:{region:'1',prog:'5',anime:'2',c:['L55','L5','L34','L9','L10'],tags:['L55','L5','L34','L9','L10']}
 };
 function poolOf(b){return b&&b.pool==='sea'?'sea':'shan';}
 var POOL={
-  shan:{file:'shan.html',F:F,T:T,TM:TM,FACETS:{yc:'原創性',xx:'性向',mainview:'視角',sd:'時代',lx:'類型',isfinish:'進度'},TYPEKEYS:['yc','xx','sd','lx','mainview'],CH:CH,SUB:SUB,WORK:WORK},
-  sea:{file:'sea.html',F:FS,T:TS,TM:TMS,FACETS:{src:'作品性質',lead:'主角',world:'世界觀',genre:'類型',isfinish:'進度'},TYPEKEYS:['src','lead','world','genre'],CH:CHS,SUB:SUBS,WORK:WORKS}
+  shan:{file:'shan.html',F:F,T:T,TM:TM,FACETS:{yc:'原創性',xx:'性向',mainview:'視角',sd:'時代',lx:'類型',isfinish:'進度'},TYPEKEYS:['yc','xx','sd','lx','mainview'],CH:CH,SUB:SUB,WORK:WORK,LEN:[['short','10 萬字以下',0,10],['medium','10–30 萬字',10,30],['long','30 萬字以上',30,Infinity]]},
+  sea:{file:'sea.html',F:FS,T:TS,TM:TMS,FACETS:{region:'文庫地區',prog:'寫作狀態',anime:'是否動畫'},TYPEKEYS:['region','prog'],CH:CHS,SUB:SUBS,WORK:WORKS,LEN:[['s','30 萬以下',0,30],['m','30–50 萬',30,50],['ml','50–100 萬',50,100],['l','100–200 萬',100,200],['xl','200 萬以上',200,Infinity]]}
 };
 function meta(b){return POOL[poolOf(b)].WORK[b.id]||{c:[],tags:[]};}
 function bookType(b){var cx=POOL[poolOf(b)];return cx.TYPEKEYS.map(k=>cx.F[k][meta(b)[k]]).filter(Boolean).join('・');}
@@ -197,20 +203,21 @@ function jbox(title,body,side){return '<section class="jj-box"><div class="jj-he
 function jlink(label,href){return '<a class="jj-more" href="'+esc(href)+'">'+label+'</a>';}
 function jpill(label,href,state){return '<a href="'+esc(href)+'"'+(state?' aria-current="page"':'')+'>'+esc(label)+'</a>';}
 function normalize(s){return s.normalize('NFKC').toLowerCase().trim();}
-function jjFilters(b,c){var d=meta(b);if(c.isfinish&&c.isfinish!==(isDone(b)?'2':'1'))return false;if(c.length==='short'&&b.words>10)return false;if(c.length==='medium'&&(b.words<=10||b.words>30))return false;if(c.length==='long'&&b.words<=30)return false;
+function jjFilters(b,c){var d=meta(b);if(c.isfinish&&c.isfinish!==(isDone(b)?'2':'1'))return false;if(c.length){var spec=POOL[poolOf(b)].LEN.find(x=>x[0]===c.length);if(spec&&!(b.words>spec[2]&&b.words<=spec[3]))return false;}
   for(var key of Object.keys(c)){if(['isfinish','length','sort','plus','minus','plusAll','minusAll'].includes(key))continue;if(!Array.isArray(c[key])||!c[key].length)continue;var fv=d[key];if(!fv||!c[key].includes(fv))return false;}
   return (!c.plus?.length||c.plus[c.plusAll?'every':'some'](id=>d.tags.includes(id)))&&(!c.minus?.length||!c.minus[c.minusAll?'every':'some'](id=>d.tags.includes(id)));}
 function readFilters(u,cx){cx=cx||POOL.shan;var r={};for(var key of Object.keys(cx.FACETS))if(key!=='isfinish')r[key]=(u.get(key)||'').split(',').filter(x=>Object.hasOwn(cx.F[key],x));
-  r.isfinish=Object.hasOwn(cx.F.isfinish,u.get('isfinish'))?u.get('isfinish'):'';r.length=['short','medium','long'].includes(u.get('length'))?u.get('length'):'';
+  r.isfinish=Object.hasOwn(cx.F.isfinish,u.get('isfinish'))?u.get('isfinish'):'';r.length=cx.LEN.some(x=>x[0]===u.get('length'))?u.get('length'):'';
   r.sort=['new','words','title'].includes(u.get('sort'))?u.get('sort'):'';for(var key of ['plus','minus'])r[key]=[...new Set((u.get(key)||'').split(',').filter(x=>cx.TM.has(x)))];r.plusAll=u.get('plusAll')==='1';r.minusAll=u.get('minusAll')==='1';return r;}
 function orderBooks(bs,mode){return bs.sort(mode==='words'?(a,b)=>b.words-a.words:mode==='title'?(a,b)=>a.title.localeCompare(b.title,'zh-TW'):(a,b)=>b.updated.localeCompare(a.updated)||a.title.localeCompare(b.title,'zh-TW'));}
-function filterForm(config,commit,opts,cx){
-  cx=cx||POOL.shan;
+function filterForm(config,commit,opts,cx,sub){
+  cx=cx||POOL.shan;var subVal=sub?sub.current:'';
   var c=JSON.parse(JSON.stringify(config)),books=opts?.books||BOOKS;
   function opt(group,key,label){var v=c[group],on=Array.isArray(v)?v.includes(key):v===key;return '<button class="btn jj-chip" type="button" data-filter="'+group+'" data-value="'+esc(key)+'" aria-pressed="'+on+'">'+esc(label)+'</button>';}
   var sections='<div class="jj-filter-row"><h3>排序</h3><div>'+Object.entries({new:'最近更新',words:'字數',title:'書名'}).map(([k,v])=>opt('sort',k,v)).join('')+'</div></div>';
   sections+=Object.entries(cx.FACETS).map(([k,v])=>'<div class="jj-filter-row"><h3>'+v+'</h3><div>'+Object.entries(cx.F[k]).map(([id,label])=>opt(k,id,label)).join('')+'</div></div>').join('');
-  sections+='<div class="jj-filter-row"><h3>篇幅</h3><div>'+Object.entries({short:'10 萬字以下',medium:'10–30 萬字',long:'30 萬字以上'}).map(([k,v])=>opt('length',k,v)).join('')+'</div></div>';
+  sections+='<div class="jj-filter-row"><h3>篇幅</h3><div>'+cx.LEN.map(([k,v])=>opt('length',k,v)).join('')+'</div></div>';
+  if(sub){var subList=cx.CH[sub.group][1];sections='<div class="jj-filter-row"><h3>'+esc(cx.CH[sub.group][0])+' 子分類</h3><div>'+[['','不限子分類'],...subList.map(id=>[id,cx.SUB[id][0]])].map(([id,label])=>'<button class="btn jj-chip" type="button" data-sub="'+esc(id)+'" aria-pressed="'+(subVal===id)+'">'+esc(label)+'</button>').join('')+'</div></div>'+sections;}
   var tagHtml='<div class="jj-filter-row jj-tagarea"><h3>內容標籤 <small>'+cx.T.length+' 個</small></h3><div class="jj-chosen" aria-label="已選標籤"></div><div class="jj-match"><label>包含方式 <select name="plusAll"><option value="0">任一</option><option value="1">全部</option></select></label><label>排除方式 <select name="minusAll"><option value="0">任一</option><option value="1">全部</option></select></label></div><input type="search" id="tagSearch" aria-label="找標籤" placeholder="找標籤（繁體／簡體）" autocomplete="off"><div class="jj-tags" aria-label="可選標籤"></div></div>';
   var d=panel('排序・篩選','<div class="sheetbody jj-filter">'+sections+tagHtml+'</div><div class="sheetfoot jj-foot"><button type="button" class="btn ob" id="resetFilters">重設</button><button type="button" class="btn primary" id="applyFilters">套用</button></div>');d.classList.add('jj-filter-sheet');
   var field=d.querySelector('#tagSearch'),tags=d.querySelector('.jj-tags'),chosen=d.querySelector('.jj-chosen'),apply=d.querySelector('#applyFilters');
@@ -221,30 +228,26 @@ function filterForm(config,commit,opts,cx){
     chosen.innerHTML=['plus','minus'].flatMap(k=>c[k].map(id=>'<button class="jj-chip" type="button" data-tag-action="'+k+'" data-tid="'+id+'" aria-label="取消'+(k==='plus'?'包含':'排除')+' '+esc(cx.TM.get(id)[1])+'">'+(k==='plus'?'+ ':'− ')+esc(cx.TM.get(id)[1])+' ×</button>')).join('');
     if(focus)tags.querySelector(focus)?.focus({preventScroll:true});preview();
   }
-  d.addEventListener('click',e=>{var ch=e.target.closest('[data-filter]'),ta=e.target.closest('[data-tag-action]');if(ch){var k=ch.dataset.filter,v=ch.dataset.value,on=ch.getAttribute('aria-pressed')==='true';if(Array.isArray(c[k]))c[k]=on?c[k].filter(x=>x!==v):c[k].concat(v);else{d.querySelectorAll('[data-filter="'+k+'"]').forEach(b=>b.setAttribute('aria-pressed','false'));c[k]=on?'':v;}ch.setAttribute('aria-pressed',String(!on));preview();}if(ta){var k=ta.dataset.tagAction,id=ta.dataset.tid,op=k==='plus'?'minus':'plus';c[k]=c[k].includes(id)?c[k].filter(x=>x!==id):c[k].concat(id);c[op]=c[op].filter(x=>x!==id);drawTags('[data-tag-action="'+k+'"][data-tid="'+id+'"]');}});
+  d.addEventListener('click',e=>{var sb=e.target.closest('[data-sub]');if(sb){subVal=sb.dataset.sub;d.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',String(b===sb)));preview();}var ch=e.target.closest('[data-filter]'),ta=e.target.closest('[data-tag-action]');if(ch){var k=ch.dataset.filter,v=ch.dataset.value,on=ch.getAttribute('aria-pressed')==='true';if(Array.isArray(c[k]))c[k]=on?c[k].filter(x=>x!==v):c[k].concat(v);else{d.querySelectorAll('[data-filter="'+k+'"]').forEach(b=>b.setAttribute('aria-pressed','false'));c[k]=on?'':v;}ch.setAttribute('aria-pressed',String(!on));preview();}if(ta){var k=ta.dataset.tagAction,id=ta.dataset.tid,op=k==='plus'?'minus':'plus';c[k]=c[k].includes(id)?c[k].filter(x=>x!==id):c[k].concat(id);c[op]=c[op].filter(x=>x!==id);drawTags('[data-tag-action="'+k+'"][data-tid="'+id+'"]');}});
   pm.onchange=mm.onchange=preview;field.addEventListener('input',e=>{if(!e.isComposing)drawTags();});field.oncompositionend=()=>drawTags();
   d.querySelector('#resetFilters').onclick=()=>{c=readFilters(new URLSearchParams,cx);pm.value=mm.value='0';field.value='';d.querySelectorAll('[data-filter]').forEach(el=>el.setAttribute('aria-pressed','false'));drawTags();};
-  apply.onclick=()=>{d.close();commit(c);};drawTags();
+  apply.onclick=()=>{if(sub)c.c=subVal;d.close();commit(c);};drawTags();
 }
 function jjDiscovery(m,pool){
   var cx=POOL[pool];
   var q=new URLSearchParams(location.search),g=Object.hasOwn(cx.CH,q.get('g'))?q.get('g'):'',c=g&&cx.CH[g][1].includes(q.get('c'))?q.get('c'):'';
-  var mode=['complete','short'].includes(q.get('mode'))?q.get('mode'):'';
-  var filters=readFilters(q,cx), all=BOOKS.filter(b=>poolOf(b)===pool&&channelMatch(b,g,c,cx)), poolBooks=all.filter(b=>mode==='complete'?isDone(b):mode==='short'?b.words<=30:true);
-  var list=orderBooks(poolBooks.filter(b=>jjFilters(b,filters)),filters.sort||'new');
+  var filters=readFilters(q,cx), all=BOOKS.filter(b=>poolOf(b)===pool&&channelMatch(b,g,c,cx));
+  var list=orderBooks(all.filter(b=>jjFilters(b,filters)),filters.sort||'new');
   var encode=state=>Object.fromEntries(Object.entries(state).map(([k,v])=>[k,Array.isArray(v)?v.join(','):typeof v==='boolean'?(v?'1':''):v]));
-  var current={g,c,mode};
+  var current={g,c};
   var active=[...Object.keys(cx.FACETS),'length','plus','minus','sort'].some(k=>filters[k]?.length);
   var chips=['plus','minus'].flatMap(k=>filters[k].map(id=>(k==='plus'?'+ ':'− ')+cx.TM.get(id)[1]));
-  document.querySelector('#gear').insertAdjacentHTML('beforebegin','<button type="button" class="btn ib" id="seaSearch" aria-label="搜尋" aria-haspopup="dialog">'+svg('search')+'</button>');
+  document.querySelector('#gear').insertAdjacentHTML('beforebegin','<button type="button" class="btn ib" id="seaFilter" aria-label="排序・篩選" aria-haspopup="dialog">'+svg('filter')+'</button><button type="button" class="btn ib" id="seaSearch" aria-label="搜尋" aria-haspopup="dialog">'+svg('search')+'</button>');
   document.getElementById('seaSearch').onclick=()=>searchSheet('',pool);
+  document.getElementById('seaFilter').onclick=()=>filterForm(filters,state=>{location.href=seaURL({...current,...encode(state)},cx.file);},{books:all},cx,g?{group:g,current:c}:null);
   const browse=(group,sub)=>seaURL({...current,...encode(filters),g:group,c:sub},cx.file);
   const channels='<nav class="categories sea-channels c'+Object.keys(cx.CH).length+'" aria-label="作品分類">'+[['','全部作品'],...Object.entries(cx.CH).map(([id,[label]])=>[id,label])].map(([id,label])=>jpill(label,browse(id,''),id===g)).join('')+'</nav>';
-  const branches=g?'<nav class="sea-branches" aria-label="'+esc(cx.CH[g][0])+'的子分類">'+[['','不限子分類'],...cx.CH[g][1].map(id=>[id,cx.SUB[id][0]])].map(([id,label])=>jpill(label,browse(g,id),id===c)).join('')+'</nav>':'';
-  const scopes='<nav class="sea-scopes" aria-label="作品範圍">'+[['','不限'],['complete','完結'],['short','中短篇']].map(([id,label])=>jpill(label,seaURL({...current,...encode(filters),mode:id},cx.file),id===mode)).join('')+'</nav>';
-  const tools='<div class="sea-tools">'+scopes+'<button type="button" class="btn sea-filter" id="jjFilter" aria-haspopup="dialog">排序・篩選'+(active?' <span class="filter-dot" aria-label="（已套用）"></span>':'')+'</button></div>';
-  m.innerHTML=channels+branches+tools+'<section class="sea-results" aria-labelledby="sea-result-title"><h2 id="sea-result-title" class="sea-result-title">'+list.length+' 本作品</h2>'+(active?'<div class="jj-active"><span>'+esc(chips.join(' · ')||'已套用排序或篩選')+'</span>'+jlink('清除',seaURL(current,cx.file))+'</div>':'')+(list.length?'<div class="tilegrid sea-grid">'+list.map(b=>tileJJ(b,true)).join('')+'</div>':empty('沒有符合的作品，可改選分類或調整篩選。'))+'</section>';
-  m.querySelector('#jjFilter').onclick=()=>filterForm(filters,state=>{location.href=seaURL({...current,...encode(state)},cx.file);},{books:poolBooks},cx);
+  m.innerHTML=channels+'<section class="sea-results" aria-labelledby="sea-result-title"><h2 id="sea-result-title" class="sea-result-title">'+list.length+' 本作品</h2>'+(active?'<div class="jj-active"><span>'+esc(chips.join(' · ')||'已套用排序或篩選')+'</span>'+jlink('清除',seaURL(current,cx.file))+'</div>':'')+(list.length?'<div class="tilegrid sea-grid">'+list.map(b=>tileJJ(b,true)).join('')+'</div>':empty('沒有符合的作品，可改選分類或調整篩選。'))+'</section>';
   repairCovers(m);if(qs('q'))searchSheet(qs('q'),pool);
 }
 function privateList(key){return [...new Set(arr(ld('rdv3.'+key,[])).filter(id=>typeof id==='string'&&by(id)))];}
