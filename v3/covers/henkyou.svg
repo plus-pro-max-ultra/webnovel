@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 330" role="img" aria-labelledby="label">
+ <title id="label">邊境領主的晚餐桌，虛構試讀封面</title>
+ <defs><linearGradient id="dusk" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#4a2e3a"/><stop offset=".55" stop-color="#a5603c"/><stop offset="1" stop-color="#d99a52"/></linearGradient><pattern id="grain" width="8" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h8" stroke="#f3d9a4" opacity=".07"/></pattern></defs>
+ <path fill="url(#dusk)" d="M0 0h240v330H0z"/><path fill="url(#grain)" d="M0 0h240v330H0z"/>
+ <circle cx="62" cy="148" r="26" fill="#f0c478" opacity=".9"/>
+ <path fill="#3c2a30" d="M0 210q50-30 96-16t74-8 70-12v156H0z"/>
+ <path fill="#2c1e24" d="M0 240q56-20 108-8t72-4 60-10v112H0z"/>
+ <path fill="#1e1418" d="M96 196h44v-24l10 10v-16l8 8v26h14v34H96z"/>
+ <path fill="#f5c98b" d="M118 208h10v10h-10z"/>
+ <path fill="#241a1e" d="M0 262q60-14 118-4t122-8v80H0z"/>
+ <g text-anchor="middle" fill="#ffe9c4" font-family="serif"><text x="120" y="54" font-size="26" letter-spacing="4">邊境領主</text><text x="120" y="88" font-size="26" letter-spacing="4">的晚餐桌</text><path stroke="#d99a52" d="M104 103h32"/><text x="120" y="124" font-size="12" letter-spacing="5">汀雛子</text></g>
+</svg>
