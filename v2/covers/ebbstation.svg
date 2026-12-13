@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 330" role="img" aria-labelledby="label">
+ <title id="label">退潮後的電台，虛構試讀封面</title>
+ <defs><linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#173e47"/><stop offset="1" stop-color="#487a7a"/></linearGradient><pattern id="lines" width="8" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h8" stroke="#b1e1d1" opacity=".08"/></pattern></defs>
+ <path fill="url(#sky)" d="M0 0h240v330H0z"/><path fill="url(#lines)" d="M0 0h240v330H0z"/>
+ <circle cx="181" cy="164" r="31" fill="#e5ba7d"/>
+ <path fill="#315d67" d="M0 187q43-19 83-7t77 2 80 1v147H0z"/>
+ <path fill="#244b56" d="M0 207q37-15 83-8t83 0 74 0v131H0z"/>
+ <path fill="#162f3e" d="M0 256q44-13 80-5t79-6 81-10v95H0z"/>
+ <g fill="none" stroke="#f8cd9a" stroke-linecap="round" opacity=".62"><path d="M158 198h51m-35 8h35m-58 8h70m-46 10h31m-46 10h62"/></g>
+ <path fill="#132633" d="m0 249 26-11 34-5 29 8 19 13-108 18zM42 207h29v35H42zM36 210l20-14 22 14z"/>
+ <path stroke="#132633" stroke-width="3" d="M55 198v-42m-12 13h25m-23-7h21"/><path fill="#f5c98b" d="M52 218h9v8h-9z"/>
+ <g text-anchor="middle" fill="#fff2d4" font-family="serif"><text x="120" y="57" font-size="28" letter-spacing="5">退潮後</text><text x="120" y="91" font-size="28" letter-spacing="5">的電台</text><path stroke="#ddb780" d="M108 106h24"/><text x="120" y="127" font-size="12" letter-spacing="5">江眠</text></g>
+</svg>
