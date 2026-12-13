@@ -176,16 +176,16 @@ var CHS={
   special:['特殊屬性',['L2','L4','L46','L29','L54','L23','L43','L32','L44','L60','L59']]
 };
 var WORKS={
-  henkyou:{region:'1',prog:'2',anime:'2',c:['L5','L6','L34','L47','L42'],tags:['L5','L6','L34','L47','L42']},
-  nanakyou:{region:'1',prog:'5',anime:'2',c:['L3','L13','L48','L53'],tags:['L3','L13','L48','L53']},
-  shiniyo:{region:'1',prog:'2',anime:'2',c:['L1','L9','L20','L54'],tags:['L1','L9','L20','L54']},
-  frontier:{region:'1',prog:'3',anime:'2',c:['L45','L8','L24','L54'],tags:['L45','L8','L24','L54']},
-  akuya:{region:'1',prog:'5',anime:'2',c:['L55','L5','L34','L9','L10'],tags:['L55','L5','L34','L9','L10']}
+  henkyou:{origin:'1',prog:'2',anime:'2',c:['L5','L6','L34','L47','L42'],tags:['L5','L6','L34','L47','L42']},
+  nanakyou:{origin:'1',prog:'5',anime:'2',c:['L3','L13','L48','L53'],tags:['L3','L13','L48','L53']},
+  shiniyo:{origin:'1',prog:'2',anime:'2',c:['L1','L9','L20','L54'],tags:['L1','L9','L20','L54']},
+  frontier:{origin:'2',prog:'3',anime:'2',c:['L45','L8','L24','L54'],tags:['L45','L8','L24','L54']},
+  akuya:{origin:'1',prog:'5',anime:'2',c:['L55','L5','L34','L9','L10'],tags:['L55','L5','L34','L9','L10']}
 };
 function poolOf(b){return b&&b.pool==='sea'?'sea':'shan';}
 var POOL={
   shan:{file:'shan.html',F:F,T:T,TM:TM,FACETS:{yc:'原創性',xx:'性向',mainview:'視角',sd:'時代',lx:'類型',isfinish:'進度'},TYPEKEYS:['yc','xx','sd','lx','mainview'],CH:CH,SUB:SUB,WORK:WORK,LEN:[['short','10 萬字以下',0,10],['medium','10–30 萬字',10,30],['long','30 萬字以上',30,Infinity]]},
-  sea:{file:'sea.html',F:FS,T:TS,TM:TMS,FACETS:{region:'文庫地區',prog:'寫作狀態',anime:'是否動畫'},TYPEKEYS:['region','prog'],CH:CHS,SUB:SUBS,WORK:WORKS,LEN:[['s','30 萬以下',0,30],['m','30–50 萬',30,50],['ml','50–100 萬',50,100],['l','100–200 萬',100,200],['xl','200 萬以上',200,Infinity]]}
+  sea:{file:'sea.html',F:FS,T:TS,TM:TMS,FACETS:{origin:'作品來源',prog:'寫作狀態',anime:'是否動畫'},TYPEKEYS:['origin','prog'],CH:CHS,SUB:SUBS,WORK:WORKS,LEN:[['s','30 萬以下',0,30],['m','30–50 萬',30,50],['ml','50–100 萬',50,100],['l','100–200 萬',100,200],['xl','200 萬以上',200,Infinity]]}
 };
 function meta(b){return POOL[poolOf(b)].WORK[b.id]||{c:[],tags:[]};}
 function bookType(b){var cx=POOL[poolOf(b)];return cx.TYPEKEYS.map(k=>cx.F[k][meta(b)[k]]).filter(Boolean).join('・');}
