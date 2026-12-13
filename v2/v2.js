@@ -66,9 +66,9 @@ function shell(name){
   var back=document.querySelector('.hd .back');if(back&&(fromShelf||fromSea)&&history.length>1)back.onclick=e=>{e.preventDefault();history.back();};
   return document.getElementById('main');
 }
-function tileFace(b){
+function tileFace(b,overlay){
   var u=typeof b.cover==='string'&&/^(https:\/\/|\.\.?\/|[a-z\d][a-z\d/_-]*\.)/i.test(b.cover)?b.cover:'';
-  return '<span class="tileface" data-cover="'+esc(b.id)+'">'+(u?'<img src="'+esc(u)+'" alt="" loading="lazy">':'')+'<span'+(u?' hidden':'')+'>'+esc(b.title)+'</span></span>';
+  return '<span class="tileface" data-cover="'+esc(b.id)+'">'+(u?'<img src="'+esc(u)+'" alt="" loading="lazy">':'')+'<span'+(u?' hidden':'')+'>'+esc(b.title)+'</span>'+(overlay||'')+'</span>';
 }
 function tile(b){return '<a class="tile" href="'+bookURL(b.id)+'" aria-label="'+esc(b.title)+'">'+tileFace(b)+'</a>';}
 function repairCovers(m){m.querySelectorAll('.tileface img,.bookart img').forEach(img=>{var fail=()=>{img.nextElementSibling.hidden=false;img.remove();};if(img.complete&&!img.naturalWidth)fail();else img.addEventListener('error',fail,{once:true});});}
@@ -168,7 +168,11 @@ function bookType(b){return ['yc','xx','sd','lx','mainview'].map(k=>F[k][meta(b)
 function isDone(b){return b.status==='完結';}
 function channelMatch(b,g,c){return c?meta(b).c.includes(c):!g||CH[g][1].some(id=>meta(b).c.includes(id));}
 function seaURL(p){var q=new URLSearchParams;for(var [key,value] of Object.entries(p))if(value)q.set(key,value);return 'sea.html'+(q.size?'?'+q.toString():'');}
-function tileJJ(b){return '<a class="tile jj-tile" href="'+bookURL(b.id)+'" aria-label="'+esc(b.title)+'">'+tileFace(b)+(isDone(b)?'<span class="ribbon">完結</span>':'')+'<strong>'+esc(b.title)+'</strong></a>';}
+function tileJJ(b,discovery=false){
+  discovery=discovery===true;
+  var ribbon=isDone(b)?'<span class="ribbon">完結</span>':'';
+  return '<a class="tile jj-tile" href="'+bookURL(b.id)+'" aria-label="'+esc(b.title)+'">'+tileFace(b,discovery?ribbon:'')+(discovery?'':ribbon)+'<strong>'+esc(b.title)+'</strong></a>';
+}
 function bookRow(b){return '<a class="jj-work" href="'+bookURL(b.id)+'">'+tileFace(b)+'<span class="jj-wcopy"><strong>'+esc(b.title)+'</strong><span>'+esc(b.author)+' · '+esc(bookType(b) || b.cat)+'</span><span>'+esc(b.status)+' · '+esc(b.words)+' 萬字'+(b===SAMPLE?' · 測試書':'')+'</span></span>'+svg('chev')+'</a>';}
 function jjGallery(bs,label){return bs.length?'<div class="gallery jj-gallery" tabindex="0" aria-label="'+esc(label)+'，可左右滑動">'+bs.map(tileJJ).join('')+'</div>':empty('目前沒有作品');}
 function jbox(title,body,side){return '<section class="jj-box"><div class="jj-head"><h2>'+title+'</h2>'+(side||'')+'</div>'+body+'</section>';}
@@ -203,32 +207,23 @@ function filterForm(config,commit,opts){
   d.querySelector('#resetFilters').onclick=()=>{c=readFilters(new URLSearchParams);pm.value=mm.value='0';field.value='';d.querySelectorAll('[data-filter]').forEach(el=>el.setAttribute('aria-pressed','false'));drawTags();};
   apply.onclick=()=>{d.close();commit(c);};drawTags();
 }
-function channelSheet(g,c,link){
-  var selected=g, d=panel('分類','<div class="sheetbody channel-sheet"><a class="channel-all" href="'+esc(link('',''))+'"'+(!g?' aria-current="page"':'')+'>全部作品'+svg('chev')+'</a><div class="channel-groups" role="group" aria-label="主分類"></div><div class="channel-branches" id="channelBranches"></div></div>');
-  var groups=d.querySelector('.channel-groups'),branches=d.querySelector('.channel-branches');
-  groups.innerHTML=Object.entries(CH).map(([id,[label]])=>'<button type="button" class="btn" data-channel="'+id+'" aria-controls="channelBranches" aria-pressed="'+(id===(g||'romance'))+'">'+label+'</button>').join('');
-  function draw(){
-    var id=selected||'romance',[label,ids]=CH[id];
-    groups.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.channel===id)));
-    branches.innerHTML=[['','全部'+label],...ids.map(k=>[k,SUB[k][0]])].map(([k,name])=>'<a href="'+esc(link(id,k))+'"'+(g===id&&c===k?' aria-current="page"':'')+'><span>'+name+'</span><small>'+BOOKS.filter(b=>channelMatch(b,id,k)).length+' 本</small>'+svg('chev')+'</a>').join('');
-  }
-  groups.onclick=e=>{var b=e.target.closest('[data-channel]');if(b){selected=b.dataset.channel;draw();}};draw();
-}
 function jjSea(m){
   var q=new URLSearchParams(location.search),g=Object.hasOwn(CH,q.get('g'))?q.get('g'):'',c=g&&CH[g][1].includes(q.get('c'))?q.get('c'):'';
   var mode=['complete','short'].includes(q.get('mode'))?q.get('mode'):'';
   var filters=readFilters(q), all=BOOKS.filter(b=>channelMatch(b,g,c)), pool=all.filter(b=>mode==='complete'?isDone(b):mode==='short'?b.words<=30:true);
   var list=orderBooks(pool.filter(b=>jjFilters(b,filters)),filters.sort||'new');
   var encode=state=>Object.fromEntries(Object.entries(state).map(([k,v])=>[k,Array.isArray(v)?v.join(','):typeof v==='boolean'?(v?'1':''):v]));
-  var label=c?SUB[c][0]:g?CH[g][0]:'全部頻道',current={g,c,mode};
+  var current={g,c,mode};
   var active=[...Object.keys(FACETS),'length','plus','minus','sort'].some(k=>filters[k]?.length);
   var chips=['plus','minus'].flatMap(k=>filters[k].map(id=>(k==='plus'?'+ ':'− ')+TM.get(id)[1]));
   document.querySelector('#gear').insertAdjacentHTML('beforebegin','<button type="button" class="btn ib" id="seaSearch" aria-label="搜尋" aria-haspopup="dialog">'+svg('search')+'</button>');
   document.getElementById('seaSearch').onclick=()=>searchSheet('');
-  var top='<div class="sea-toolbar"><button type="button" class="btn channel-picker" id="channels" aria-haspopup="dialog"><span class="picker-label">分類：</span><strong>'+label+'</strong><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button><button type="button" class="btn sea-filter" id="jjFilter" aria-haspopup="dialog">排序・篩選'+(active?' <span class="filter-dot" aria-label="（已套用）"></span>':'')+'</button></div>';
-  var tabs='<nav class="categories sea-tabs" aria-label="作品範圍">'+[['','全部'],['complete','完結'],['short','中短篇']].map(([k,v])=>jpill(v,seaURL({...current,...encode(filters),mode:k}),k===mode)).join('')+'</nav>';
-  m.innerHTML=top+tabs+'<section class="discover"><div class="collection-head"><h2>作品 <small>'+list.length+' 本</small></h2></div>'+(active?'<div class="jj-active"><span>'+esc(chips.join(' · ')||'已套用排序或篩選')+'</span>'+jlink('清除',seaURL(current))+'</div>':'')+(list.length?'<div class="tilegrid sea-grid">'+list.map(tileJJ).join('')+'</div>':empty('沒有符合的作品，可改選分類或調整篩選。'))+'</section>';
-  m.querySelector('#channels').onclick=()=>channelSheet(g,c,(ng,nc)=>seaURL({...current,...encode(filters),g:ng,c:nc}));
+  const browse=(group,sub)=>seaURL({...current,...encode(filters),g:group,c:sub});
+  const channels='<nav class="categories sea-channels" aria-label="作品分類">'+[['','全部作品'],...Object.entries(CH).map(([id,[label]])=>[id,label])].map(([id,label])=>jpill(label,browse(id,''),id===g)).join('')+'</nav>';
+  const branches=g?'<nav class="sea-branches" aria-label="'+esc(CH[g][0])+'的子分類">'+[['','不限子分類'],...CH[g][1].map(id=>[id,SUB[id][0]])].map(([id,label])=>jpill(label,browse(g,id),id===c)).join('')+'</nav>':'';
+  const scopes='<nav class="sea-scopes" aria-label="作品範圍">'+[['','不限'],['complete','完結'],['short','中短篇']].map(([id,label])=>jpill(label,seaURL({...current,...encode(filters),mode:id}),id===mode)).join('')+'</nav>';
+  const tools='<div class="sea-tools">'+scopes+'<button type="button" class="btn sea-filter" id="jjFilter" aria-haspopup="dialog">排序・篩選'+(active?' <span class="filter-dot" aria-label="（已套用）"></span>':'')+'</button></div>';
+  m.innerHTML=channels+branches+tools+'<section class="sea-results" aria-labelledby="sea-result-title"><h2 id="sea-result-title" class="sea-result-title">'+list.length+' 本作品</h2>'+(active?'<div class="jj-active"><span>'+esc(chips.join(' · ')||'已套用排序或篩選')+'</span>'+jlink('清除',seaURL(current))+'</div>':'')+(list.length?'<div class="tilegrid sea-grid">'+list.map(b=>tileJJ(b,true)).join('')+'</div>':empty('沒有符合的作品，可改選分類或調整篩選。'))+'</section>';
   m.querySelector('#jjFilter').onclick=()=>filterForm(filters,state=>{location.href=seaURL({...current,...encode(state)});},{books:pool});
   repairCovers(m);if(qs('q'))searchSheet(qs('q'));
 }
