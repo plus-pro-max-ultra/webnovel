@@ -300,8 +300,10 @@ bmbtn.addEventListener('click',function(){
 
 /* ---------- 長亮 ---------- */
 var wl=null, wlPending=false, wlWanted=0, wlAway=false, wlRetry=false;
-var wlRow=document.getElementById('awrow'), wlNote=document.getElementById('awnote');
-var wlOn=wlRow.querySelector('[data-v="on"]'), wlOff=wlRow.querySelector('[data-v="off"]');
+var wlSeg=settings.querySelector('[data-key="awake"]');
+var wlRow=wlSeg.parentNode, wlNote=document.getElementById('awnote');
+var wlOn=wlSeg.querySelector('[data-v="on"]'), wlOff=wlSeg.querySelector('[data-v="off"]');
+wlSeg.setAttribute('aria-describedby','awnote');wlNote.setAttribute('role','status');
 var wlPolicy=document.permissionsPolicy||document.featurePolicy;
 var wlOk=!!(window.isSecureContext&&navigator.wakeLock&&typeof navigator.wakeLock.request==='function'&&
   (!wlPolicy||!wlPolicy.features||wlPolicy.features().indexOf('screen-wake-lock')<0||wlPolicy.allowsFeature('screen-wake-lock')));
