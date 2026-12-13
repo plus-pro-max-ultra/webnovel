@@ -1,7 +1,8 @@
 (function(){
 'use strict';
 var qs=new URLSearchParams(location.search);
-var BK=(window.BOOKS||[]).filter(function(b){return b.id===qs.get('book');})[0]||(qs.get('book')===null?window.BOOKS[0]:null);
+var ALL=(window.BOOKS||[]).concat(window.NOVEL_PREVIEW_BOOKS||[]);
+var BK=ALL.filter(function(b){return b.id===qs.get('book');})[0]||(qs.get('book')===null?ALL[0]:null);
 if(!BK){location.replace('book.html?id='+encodeURIComponent(qs.get('book')||''));return;}
 if(qs.get('ch')!==null){var _c=parseInt(qs.get('ch'),10);if(!(_c>=0&&_c<BK.chapters.length)){location.replace('book.html?id='+encodeURIComponent(BK.id));return;}}
 var BID=BK.id, CH=BK.chapters, N=CH.length;
