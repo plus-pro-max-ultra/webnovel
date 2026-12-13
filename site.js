@@ -6,14 +6,14 @@ function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function rm(k){try{localStorage.removeItem(k);}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function by(id){for(var i=0;i<BOOKS.length;i++)if(BOOKS[i].id===id)return BOOKS[i];return null;}
-var DEF={theme:'paper',mode:'scroll',turn:'curl',ls:'n',fs:17,gap:'mid',font:'sans',script:'trad',lastLight:'paper',awake:'off',asp:3};
-var ENUM={theme:['paper','cream','dark'],lastLight:['paper','cream'],mode:['scroll','paged'],turn:['slide','cover','curl'],ls:['n','w','x'],gap:['dense','mid','loose'],font:['sans','serif'],script:['trad','simp'],awake:['on','off']};
+var DEF={theme:'paper',mode:'scroll',turn:'curl',ls:'n',fs:17,gap:'mid',font:'sans',script:'trad',lastLight:'paper',awake:'off',asp:3,zoom:'100'};
+var ENUM={theme:['paper','cream','dark'],lastLight:['paper','cream'],mode:['scroll','paged'],turn:['slide','cover','curl'],ls:['n','w','x'],gap:['dense','mid','loose'],font:['sans','serif'],script:['trad','simp'],awake:['on','off'],zoom:['100','85','75','50']};
 function cleanS(o){var r=Object.assign({},DEF);if(o&&typeof o==='object'&&!Array.isArray(o)){Object.keys(DEF).forEach(function(k){var v=o[k];if(ENUM[k]){if(ENUM[k].indexOf(v)>=0)r[k]=v;}else if(typeof v==='number'&&isFinite(v)){r[k]=k==='fs'?Math.max(14,Math.min(28,Math.round(v))):Math.max(1,Math.min(10,Math.round(v)));}});}return r;}
 function arr(v){return Array.isArray(v)?v:[];}
 function okPos(id,v){var b=by(id);return !!(b&&v&&typeof v==='object'&&Number.isInteger(v.ch)&&v.ch>=0&&v.ch<b.chapters.length&&typeof v.p==='number'&&isFinite(v.p)&&v.p>=0);}
 var S=cleanS(ld('rd.settings',{}));
 function saveS(){sv('rd.settings',S);}
-function applyTheme(){document.documentElement.dataset.theme=S.theme;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.documentElement.dataset.font=S.font;
+function applyTheme(){document.documentElement.style.zoom=S.zoom+'%';document.documentElement.style.setProperty('--zcap',S.zoom==='100'?'560px':(56000/parseInt(S.zoom,10))+'px');var w=document.getElementById('wrap');if(w)w.style.minHeight=S.zoom==='100'?'':(10000/parseInt(S.zoom,10))+'dvh';var zseg=document.querySelector('.seg[data-key=zoom]');if(zseg){var zi=parseInt(S.zoom,10);if(zi<100){var zf=100/zi;zseg.style.maxWidth=(300*zf)+'px';zseg.querySelectorAll('.opt').forEach(function(zb){zb.style.height=(38*zf)+'px';zb.style.minWidth=(48*zf)+'px';zb.style.fontSize=(14*zf)+'px';zb.style.padding='0 '+(10*zf)+'px';});}else{zseg.style.maxWidth='';zseg.querySelectorAll('.opt').forEach(function(zb){zb.style.height='';zb.style.minWidth='';zb.style.fontSize='';zb.style.padding='';});}}document.documentElement.dataset.theme=S.theme;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.documentElement.dataset.font=S.font;
   var w=document.getElementById('wrap');if(w)w.style.setProperty('--font',S.font==='serif'?'"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC","PMingLiU",serif':'');}
 // migrate old single-book keys
 (function(){try{if(localStorage.getItem('rd.pos')&&!localStorage.getItem('rd.pos.yuhou')){localStorage.setItem('rd.pos.yuhou',localStorage.getItem('rd.pos'));localStorage.removeItem('rd.pos');}
@@ -40,9 +40,9 @@ function qs(k){return new URLSearchParams(location.search).get(k);}
 
 var ICON={search:'<circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/>',
  home:'<path d="M3 9l7-6 7 6v8H3z"/><path d="M8 17v-5h4v5"/>',cat:'<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/>',
- rank:'<path d="M4 17V9M10 17V4M16 17v-6"/>',shelf:'<path d="M4 3h5v14H4zM11 5h5v12h-5z"/>',sea:'<path d="M10 5C7.5 3.2 5 3.2 2.5 4v7.8c2.5-.8 5-.8 7.5 1 2.5-1.8 5-1.8 7.5-1V4c-2.5-.8-5-.8-7.5 1v7.8M2 16q2-1.8 4 0t4 0 4 0 4 0"/>',me:'<circle cx="10" cy="7" r="3.2"/><path d="M4.5 17c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/>',set:'<path d="M3 6h14M3 10h14M3 14h14"/><circle cx="7" cy="6" r="1.6" fill="var(--bg)"/><circle cx="13" cy="10" r="1.6" fill="var(--bg)"/><circle cx="8" cy="14" r="1.6" fill="var(--bg)"/>'};
+ rank:'<path d="M4 17V9M10 17V4M16 17v-6"/>',shelf:'<path d="M4 3h5v14H4zM11 5h5v12h-5z"/>',shan:'<path d="M10 5C7.5 3.2 5 3.2 2.5 4v7.8c2.5-.8 5-.8 7.5 1 2.5-1.8 5-1.8 7.5-1V4c-2.5-.8-5-.8-7.5 1v7.8M2.5 16.5 6 12.5l2.2 2.4 3.3-4.4 4 6"/>',sea:'<path d="M10 5C7.5 3.2 5 3.2 2.5 4v7.8c2.5-.8 5-.8 7.5 1 2.5-1.8 5-1.8 7.5-1V4c-2.5-.8-5-.8-7.5 1v7.8M2 16q2-1.8 4 0t4 0 4 0 4 0"/>',me:'<circle cx="10" cy="7" r="3.2"/><path d="M4.5 17c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/>',set:'<path d="M3 6h14M3 10h14M3 14h14"/><circle cx="7" cy="6" r="1.6" fill="var(--bg)"/><circle cx="13" cy="10" r="1.6" fill="var(--bg)"/><circle cx="8" cy="14" r="1.6" fill="var(--bg)"/>'};
 function svg(n){return '<svg viewBox="0 0 20 20" aria-hidden="true">'+ICON[n]+'</svg>';}
-var TABS=[['shelf','index.html','書架'],['sea','sea.html','書海'],['me','me.html','書友']];
+var TABS=[['shelf','index.html','書架'],['shan','shan.html','書山'],['sea','sea.html','書海'],['me','me.html','書友']];
 var TITLES={home:'小說站',category:'分類',rank:'排行榜',shelf:'書架',search:'搜尋',settings:'設定',about:'關於與說明',book:'書籍',author:'作者',notfound:'找不到頁面'};
 
 function shell(name,back){
@@ -62,7 +62,7 @@ P.settings=function(m){
     (!wp||!wp.features||wp.features().indexOf('screen-wake-lock')<0||wp.allowsFeature('screen-wake-lock')));
   function draw(){
     var h='<h2 class="pg">外觀</h2>'+seg('主題','theme',[['paper','紙白','<i class="dot" style="background:#FAF7F0"></i>'],['cream','米色','<i class="dot" style="background:#F1E6CC"></i>'],['dark','深灰','<i class="dot" style="background:#1B1B1B"></i>']]);
-    h+='<h2 class="pg">閱讀</h2>'+seg('頁面','mode',[['scroll','捲軸'],['paged','書頁']]);
+    h+=seg('整體縮放','zoom',[['100','100'],['85','85'],['75','75'],['50','50']])+'<p class="note">等比例縮放全站介面與文字，效果近似瀏覽器的頁面縮放。</p>'+h.slice(0,0)+'<h2 class="pg">閱讀</h2>'+seg('頁面','mode',[['scroll','捲軸'],['paged','書頁']]);
     if(S.mode==='paged')h+=seg('翻頁','turn',[['slide','連續'],['cover','覆蓋'],['curl','翻頁']]);
     h+='<div class="setrow"><span class="lb">字級</span><div class="seg fs"><button class="btn opt" type="button" id="fd" style="flex:none;width:56px" aria-label="縮小字級">A−</button><span class="val">'+S.fs+'</span><button class="btn opt" type="button" id="fu" style="flex:none;width:56px" aria-label="放大字級">A+</button></div></div>';
     h+=seg('段距','gap',[['dense','密'],['mid','中'],['loose','鬆']])+seg('字距','ls',[['n','標準'],['w','寬'],['x','更寬']])+seg('字體','font',[['sans','黑體'],['serif','宋體']])+seg('文字','script',[['trad','繁'],['simp','簡']])+(canWake?seg('閱讀時長亮','awake',[['off','關'],['on','開']])+'<p class="note">開啟後，閱讀頁會嘗試保持螢幕亮起。實際狀態請在閱讀頁確認。</p>':'')+'<div class="setrow"><span class="lb">捲動速度</span><div class="seg fs"><button class="btn opt" type="button" id="sd" style="flex:none;width:56px" aria-label="降低捲動速度">−</button><span class="val">'+S.asp+'</span><button class="btn opt" type="button" id="su" style="flex:none;width:56px" aria-label="提高捲動速度">+</button></div></div>';
@@ -107,3 +107,5 @@ window.SITE={run:function(name,opt){applyTheme();opt=opt||{};var m=shell(name,op
     var tk=0;window.addEventListener('scroll',function(){if(tk)return;tk=requestAnimationFrame(function(){tk=0;tb.hidden=window.scrollY<window.innerHeight;});},{passive:true});}
   }};
 })();
+
+// v5-build2

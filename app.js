@@ -23,10 +23,10 @@ var ctitle=document.getElementById('ctitle'), bmbtn=document.getElementById('bmb
 /* ---------- storage ---------- */
 function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-var ENUM={theme:['paper','cream','dark'],lastLight:['paper','cream'],mode:['scroll','paged'],turn:['slide','cover','curl'],ls:['n','w','x'],gap:['dense','mid','loose'],font:['sans','serif'],script:['trad','simp'],awake:['on','off']};
+var ENUM={theme:['paper','cream','dark'],lastLight:['paper','cream'],mode:['scroll','paged'],turn:['slide','cover','curl'],ls:['n','w','x'],gap:['dense','mid','loose'],font:['sans','serif'],script:['trad','simp'],awake:['on','off'],zoom:['100','85','75','50']};
 function cleanS(o,d){var r=Object.assign({},d);if(o&&typeof o==='object'&&!Array.isArray(o)){Object.keys(d).forEach(function(k){var v=o[k];if(ENUM[k]){if(ENUM[k].indexOf(v)>=0)r[k]=v;}else if(typeof v==='number'&&isFinite(v)){r[k]=k==='fs'?Math.max(14,Math.min(28,Math.round(v))):Math.max(1,Math.min(10,Math.round(v)));}});}return r;}
 function okPos(v,max){return v&&typeof v==='object'&&Number.isInteger(v.ch)&&v.ch>=0&&v.ch<max&&typeof v.p==='number'&&isFinite(v.p)&&v.p>=0;}
-var S=cleanS(ld('rd.settings',{}),{theme:'paper',mode:'scroll',turn:'curl',ls:'n',fs:17,gap:'mid',font:'sans',script:'trad',lastLight:'paper',awake:'off',asp:3});
+var S=cleanS(ld('rd.settings',{}),{theme:'paper',mode:'scroll',turn:'curl',ls:'n',fs:17,gap:'mid',font:'sans',script:'trad',lastLight:'paper',awake:'off',asp:3,zoom:'100'});
 var pos=ld(KP,null); var hadPos=okPos(pos,N); if(!hadPos) pos={ch:0,p:0};
 var fromLink=false;
 if(qs.get('ch')!==null){var qc=parseInt(qs.get('ch'),10),qp=parseInt(qs.get('p'),10)||0;if(qc>=0&&qc<N){pos={ch:qc,p:Math.max(0,qp)};hadPos=false;fromLink=true;}}
@@ -62,6 +62,8 @@ function showToast(msg,act,fn){
 /* ---------- apply settings ---------- */
 function gapPx(){return S.gap==='dense'?0:S.gap==='mid'?S.fs*0.8:S.fs*1.7;}
 function applyVars(){
+  document.documentElement.style.zoom=S.zoom+'%';document.documentElement.style.setProperty('--zcap',S.zoom==='100'?'560px':(56000/parseInt(S.zoom,10))+'px');app.style.height=S.zoom==='100'?'':(10000/parseInt(S.zoom,10))+'dvh';
+  var cz=(10000/parseInt(S.zoom,10))+'%';[settings,tocSheet,toast,document.getElementById('autop')].forEach(function(e){if(e)e.style.zoom=cz;});
   app.style.setProperty('--fs',S.fs+'px'); app.style.setProperty('--gap',gapPx().toFixed(2)+'px');
   app.style.setProperty('--ls',{n:'0',w:'.05em',x:'.1em'}[S.ls]||'0'); document.getElementById('turnrow').hidden=(S.mode!=='paged'); app.dataset.font=S.font; app.dataset.theme=S.theme; document.documentElement.dataset.theme=S.theme;
   document.getElementById('fsval').textContent=S.fs;var ab=document.getElementById('autobtn');ab.style.display=S.mode==='scroll'?'':'none';var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.getElementById('aspval').textContent=S.asp;document.getElementById('aval').textContent='速度 '+S.asp;
@@ -277,6 +279,7 @@ function openSheet(el){setBars(false);closeSheets();el.classList.add('on');el.se
 function closeSheets(){[settings,tocSheet].forEach(function(e){e.classList.remove('on');e.setAttribute('aria-hidden','true');});scrim.classList.remove('on');}
 scrim.addEventListener('click',closeSheets);
 document.getElementById('setbtn').addEventListener('click',function(){applyVars();openSheet(settings);});
+document.getElementById('setdone').addEventListener('click',function(){closeSheets();});
 document.getElementById('backbtn').addEventListener('click',function(){
   var book='book.html?id='+encodeURIComponent(BID),ok=false;
   try{var u=new URL(document.referrer);ok=u.origin===location.origin&&/book\.html$/.test(u.pathname)&&u.searchParams.get('id')===BID;}catch(e){}

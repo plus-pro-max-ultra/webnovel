@@ -6,7 +6,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--outer,#d9d4c8);font-family:var(--font)}
 @media (max-width:560px){html,body{background:var(--bg)}}
-#app{position:relative;max-width:560px;height:100%;height:100dvh;margin:0 auto;overflow:hidden;overflow:clip;color:var(--fg);
+#app{position:relative;max-width:var(--zcap,560px);height:100%;height:100dvh;margin:0 auto;overflow:hidden;overflow:clip;color:var(--fg);
   background:var(--noise) 0 0/200px 200px repeat,var(--bg);font-family:var(--font);}
 #app[data-font=serif]{--font:"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC","PMingLiU",serif}
 button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer}
@@ -81,6 +81,13 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 .fs .opt{flex:none;width:56px}
 .val{width:44px;height:40px;line-height:40px;text-align:center;font-size:14px}
 .sh{margin:6px 0 4px;font-size:16px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.sheet-head .sh{margin:0}
+.sheet-head .lk{min-height:36px;padding:0 6px;font-size:15px;color:var(--accent)}
+.sgroup{margin:14px 0 0;font-size:13px;font-weight:600;color:var(--sub)}
+#settings .prev{margin:10px 0 2px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:var(--fs,17px);line-height:1.7;letter-spacing:var(--ls,0);font-family:var(--font,inherit);text-align:justify}
+#settings .prev p{margin:0;padding:calc(var(--gap,13.6px)/2) 0}
+#settings .seg .opt{white-space:nowrap;padding:0 8px}
 .toc{display:flex;width:100%;min-height:48px;justify-content:flex-start;text-align:left;border-bottom:1px solid var(--line);font-size:15px;padding:0 4px;border-radius:0}
 .toc[aria-current=true]{font-weight:700}
 .toc small{margin-left:auto;color:var(--sub);font-size:12px;padding-left:10px}
@@ -90,7 +97,7 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 #toast button{flex:none;white-space:nowrap;min-width:56px;height:32px;padding:0 12px;border:1px solid #8b8579;border-radius:6px;font-size:13px}
 #toast button[hidden]{display:none}
 .reveal{position:fixed;inset:0;z-index:50;pointer-events:none}
-.reveal-in{position:absolute;top:0;bottom:0;left:50%;width:100%;max-width:560px;transform:translateX(-50%);overflow:hidden}
+.reveal-in{position:absolute;top:0;bottom:0;left:50%;width:100%;max-width:var(--zcap,560px);transform:translateX(-50%);overflow:hidden}
 .reveal #app{position:absolute;inset:0;max-width:none;margin:0}
 @media (prefers-reduced-motion:reduce){.bar,.bar.on,.sheet,#scrim,#toast,.btn{transition:none}.skel i{animation:none}}
 

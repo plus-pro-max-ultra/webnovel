@@ -35,14 +35,18 @@
 
   <div id="scrim"></div>
 
-  <section id="settings" class="sheet" aria-hidden="true">
+  <section id="settings" class="sheet" aria-hidden="true" aria-label="閱讀設定">
     <div class="grab"></div>
+    <div class="sheet-head"><h3 class="sh">設定</h3><button id="setdone" class="btn lk" type="button">完成</button></div>
+    <h4 class="sgroup">外觀</h4>
     <div class="row"><span class="lb">主題</span>
       <div class="seg" data-key="theme">
         <button class="btn opt sw" type="button" data-v="paper"><i class="dot" style="background:#FAF7F0"></i>紙白</button>
         <button class="btn opt sw" type="button" data-v="cream"><i class="dot" style="background:#F1E6CC"></i>米色</button>
         <button class="btn opt sw" type="button" data-v="dark"><i class="dot" style="background:#1B1B1B"></i>深灰</button>
       </div></div>
+    <div class="prev" id="setprev"><p>他推開門的時候，雨已經停了。</p><p>巷口的燈還亮著，照出一地碎光。</p></div>
+    <h4 class="sgroup">閱讀</h4>
     <div class="row"><span class="lb">頁面</span>
       <div class="seg" data-key="mode">
         <button class="btn opt" type="button" data-v="scroll"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="2.5" width="10" height="15" rx="2"/><path d="M10 6v8M8 8l2-2 2 2M8 12l2 2 2-2"/></svg>捲軸</button>
@@ -88,6 +92,14 @@
         <button class="btn opt" type="button" data-v="on">開</button>
       </div></div>
     <p id="awnote" class="note" role="status" hidden></p>
+    <div class="row"><span class="lb">整體縮放</span>
+      <div class="seg" data-key="zoom">
+        <button class="btn opt" type="button" data-v="100" aria-label="整體縮放 100%">100</button>
+        <button class="btn opt" type="button" data-v="85" aria-label="整體縮放 85%">85</button>
+        <button class="btn opt" type="button" data-v="75" aria-label="整體縮放 75%">75</button>
+        <button class="btn opt" type="button" data-v="50" aria-label="整體縮放 50%">50</button>
+      </div></div>
+    <p class="note">等比例縮放全站介面與文字，效果近似瀏覽器的頁面縮放；此設定面板維持原大小以便操作，字級等閱讀設定獨立保留。</p>
     <div class="row"><span class="lb">捲動速度</span>
       <div class="seg fs">
         <button id="aspdn" class="btn opt" type="button" aria-label="降低捲動速度">−</button>
@@ -106,6 +118,6 @@
 </div>
 <script src="data.js"></script>
 <script src="s2t.js"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
