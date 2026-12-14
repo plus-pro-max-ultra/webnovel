@@ -37,8 +37,7 @@ function addHist(){clearTimeout(histT);histT=setTimeout(function(){
   var h=ld('rd.hist',[]); h=(Array.isArray(h)?h:[]).filter(function(x){return x&&typeof x==='object'&&x.id!==BID;});h.unshift({id:BID,ch:pos.ch,p:pos.p,t:Date.now()});sv('rd.hist',h.slice(0,50));},800);}
 
 /* ---------- text ---------- */
-var MAP={}; (function(){var p=window.S2T_PAIRS;for(var i=0;i<p.length;i+=2)MAP[p[i]]=p[i+1];MAP['「']='“';MAP['」']='”';})();
-function T(s){if(S.script!=='simp')return s;var o='';for(var i=0;i<s.length;i++){var c=s[i];o+=MAP[c]||c;}return o;}
+function T(s){if(S.script!=='simp'||!window.S2T)return s;return window.S2T.conv(s);}
 function chHTML(i){
   var c=CH[i],h='<section class="chapter" data-ch="'+i+'"><h2>'+T(c.title)+'</h2>';
   for(var k=0;k<c.paras.length;k++)h+='<p data-p="'+k+'">'+T(c.paras[k])+'</p>';

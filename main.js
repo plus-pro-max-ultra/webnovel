@@ -112,7 +112,8 @@ function membership(b,onchange){
   d.querySelector('form').onsubmit=e=>{e.preventDefault();var current=shelfState(),pick=[...e.target.querySelectorAll(':checked')].map(x=>x.value);current.books=[...new Set(current.books.concat(b.id))];current.groups.forEach(g=>{g.books=g.books.filter(id=>id!==b.id);if(pick.includes(g.id))g.books.push(b.id);});if(!saveLibrary(current))return issue(d,'無法儲存，請檢查瀏覽器的儲存設定');d.close();onchange();};
 }
 var P={};
-function highlight(p,q){var i=p.toLowerCase().indexOf(q.toLowerCase());return i<0?esc(p):esc(p.slice(0,i))+'<mark>'+esc(p.slice(i,i+q.length))+'</mark>'+esc(p.slice(i+q.length));}
+function s2tConv(s){return window.S2T?window.S2T.conv(s):s;}
+function highlight(p,q){var i=s2tConv(p).toLowerCase().indexOf(s2tConv(q).toLowerCase());return i<0?esc(p):esc(p.slice(0,i))+'<mark>'+esc(p.slice(i,i+q.length))+'</mark>'+esc(p.slice(i+q.length));}
 function searchSheet(initial,pool){
   var POOLBOOKS=pool?BOOKS.filter(b=>poolOf(b)===pool):BOOKS;
   var d=panel('搜尋','<form class="finder" role="search">'+svg('search')+'<input type="search" name="q" aria-label="書名、作者、標籤或內文" placeholder="書名、作者、標籤或內文" enterkeyhint="search" maxlength="80" autocomplete="off" autofocus><button type="submit" class="btn lk">搜尋</button></form><div class="sheetbody findbody"><p role="status" class="visually-hidden"></p><div id="found"></div></div>',{search:true});
@@ -120,14 +121,14 @@ function searchSheet(initial,pool){
   function qh(){return [...new Set(arr(ld('rd.q',[])).filter(x=>typeof x==='string'&&x.trim()).map(x=>x.slice(0,80)))].slice(0,12);}
   function remember(q){sv('rd.q',[q,...qh().filter(x=>x!==q)].slice(0,12));}
   function draw(){
-    var q=input.value.trim(),l=q.toLowerCase();body.scrollTop=0;
+    var q=input.value.trim(),l=s2tConv(q).toLowerCase();body.scrollTop=0;
     if(!q){
       var recent=qh(),tags=[...new Set(POOLBOOKS.flatMap(btags))].slice(0,8);
       out.innerHTML=(recent.length?'<div class="search-title"><h3>最近搜尋</h3><button type="button" class="btn lk" id="clearQ">清除</button></div><div class="query-chips">'+recent.map(x=>'<button type="button" class="btn qchip" data-q="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>':'')+'<h3>試試這些標籤</h3><div class="query-chips">'+tags.map(t=>'<button type="button" class="btn qchip" data-q="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>';
       status.textContent='';var clear=out.querySelector('#clearQ');if(clear)clear.onclick=()=>{rm('rd.q');input.focus();draw();};return;
     }
-    var bl=POOLBOOKS.filter(b=>[b.title,b.author,b.cat,bookType(b),...meta(b).tags.flatMap(id=>(POOL[poolOf(b)].TM.get(id)||[]).slice(1,3))].some(x=>x.toLowerCase().includes(l))), tx=[];
-    POOLBOOKS.forEach(b=>b.chapters.forEach((c,ci)=>c.paras.forEach((p,pi)=>{var i=p.toLowerCase().indexOf(l);if(i>=0)tx.push({b,c,ci,pi,p,i});})));
+    var bl=POOLBOOKS.filter(b=>[b.title,b.author,b.cat,bookType(b),...meta(b).tags.flatMap(id=>(POOL[poolOf(b)].TM.get(id)||[]).slice(1,3))].some(x=>s2tConv(x).toLowerCase().includes(l))), tx=[];
+    POOLBOOKS.forEach(b=>b.chapters.forEach((c,ci)=>c.paras.forEach((p,pi)=>{var i=s2tConv(p).toLowerCase().indexOf(l);if(i>=0)tx.push({b,c,ci,pi,p,i});})));
     if(!bl.length&&!tx.length){out.innerHTML=empty('找不到「'+q+'」，試試其他關鍵字。');status.textContent='沒有結果';return;}
     status.textContent=bl.length+' 本書、'+tx.length+' 筆內文結果';
     out.innerHTML=(bl.length?'<h3>書籍 <small>'+bl.length+'</small></h3>'+bl.map(b=>'<a class="result" href="'+bookURL(b.id)+'"><strong>'+highlight(b.title,q)+'</strong><span>'+esc(b.author)+' · '+esc(b.cat)+'</span>'+svg('chev')+'</a>').join(''):'')+(tx.length?'<h3>內文 <small>'+tx.length+'</small></h3><p class="quiet">點選段落可直接閱讀。</p>'+tx.slice(0,20).map(x=>{var start=Math.max(0,x.i-12),end=x.i+q.length+22;return '<a class="text-result" href="'+readerURL(x.b.id,x.ci,x.pi)+'"><strong>'+esc(x.b.title)+' · '+esc(x.c.title.replace('　',' '))+'</strong><span>'+(start?'…':'')+highlight(x.p.slice(start,end),q)+(end<x.p.length?'…':'')+'</span></a>';}).join('')+(tx.length>20?empty('顯示前 20 筆，可再縮小搜尋範圍。'):''):'');
@@ -188,7 +189,7 @@ function jjGallery(bs,label){return bs.length?'<div class="gallery jj-gallery" t
 function jbox(title,body,side){return '<section class="jj-box"><div class="jj-head"><h2>'+title+'</h2>'+(side||'')+'</div>'+body+'</section>';}
 function jlink(label,href){return '<a class="jj-more" href="'+esc(href)+'">'+label+'</a>';}
 function jpill(label,href,state){return '<a href="'+esc(href)+'"'+(state?' aria-current="page"':'')+'>'+esc(label)+'</a>';}
-function normalize(s){return s.normalize('NFKC').toLowerCase().trim();}
+function normalize(s){return s2tConv(s).normalize('NFKC').toLowerCase().trim();}
 function jjFilters(b,c){var d=meta(b);if(c.isfinish&&c.isfinish!==(isDone(b)?'2':'1'))return false;if(c.length){var spec=POOL[poolOf(b)].LEN.find(x=>x[0]===c.length);if(spec&&!(b.words>spec[2]&&b.words<=spec[3]))return false;}
   for(var key of Object.keys(c)){if(['isfinish','length','sort','plus','minus','plusAll','minusAll'].includes(key))continue;if(!Array.isArray(c[key])||!c[key].length)continue;var fv=d[key];if(!fv||!c[key].includes(fv))return false;}
   return (!c.plus?.length||c.plus[c.plusAll?'every':'some'](id=>d.tags.includes(id)))&&(!c.minus?.length||!c.minus[c.minusAll?'every':'some'](id=>d.tags.includes(id)));}
