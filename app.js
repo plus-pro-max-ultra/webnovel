@@ -65,7 +65,7 @@ function applyVars(){
   var cz=(10000/parseInt(S.zoom,10))+'%';[settings,tocSheet,toast,document.getElementById('autop')].forEach(function(e){if(e)e.style.zoom=cz;});
   app.style.setProperty('--fs',S.fs+'px'); app.style.setProperty('--gap',gapPx().toFixed(2)+'px');
   app.style.setProperty('--ls',{n:'0',w:'.05em',x:'.1em'}[S.ls]||'0'); document.getElementById('turnrow').hidden=(S.mode!=='paged'); app.dataset.font=S.font; app.dataset.theme=S.theme; document.documentElement.dataset.theme=S.theme;
-  document.getElementById('fsval').textContent=S.fs;var ab=document.getElementById('autobtn');ab.style.display=S.mode==='scroll'?'':'none';var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.getElementById('aspval').textContent=S.asp;document.getElementById('aval').textContent='速度 '+S.asp;
+  document.getElementById('fsval').textContent=S.fs;var ab=document.getElementById('autobtn');ab.style.display=S.mode==='scroll'?'':'none';var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.getElementById('aspval').textContent=S.asp;document.getElementById('aval').textContent='速度 '+S.asp;nightbtn.textContent=S.theme==='dark'?'日間':'夜間';nightbtn.setAttribute('aria-pressed',String(S.theme==='dark'));
   var segs=document.querySelectorAll('.seg[data-key]');
   for(var i=0;i<segs.length;i++){var k=segs[i].dataset.key,bs=segs[i].querySelectorAll('.opt');
     if(k==='awake')continue;
@@ -79,8 +79,8 @@ function loadChapter(i){return new Promise(function(res,rej){setTimeout(function
 /* ---------- scroll mode ---------- */
 var userScrolled=false, scrollEl=null, loaded=[], loadingNext=false, pager=null;
 function curCh(){return pos.ch;}
-function updateTitle(){ctitle.textContent=T(CH[pos.ch].title);bmbtn.textContent=(bm&&bm.ch===pos.ch)?'已加書籤':'加入書籤';}
-function setPos(ch,p){pos={ch:ch,p:p};savePos();updateTitle();}
+function updateTitle(){var _t=T(CH[pos.ch].title);ctitle.textContent=_t;document.title=BK.title+'｜'+_t;bmbtn.textContent=(bm&&bm.ch===pos.ch)?'已加書籤':'加入書籤';}
+function setPos(ch,p){pos={ch:ch,p:p};savePos();updateTitle();try{history.replaceState(null,'','reader.html?book='+encodeURIComponent(BID)+'&ch='+ch+(p?'&p='+p:''));}catch(e){}}
 
 function renderScroll(ch,p,opts){
   opts=opts||{}; pager=null; reader.innerHTML='<div id="scroll"></div>'; scrollEl=reader.firstChild; loaded=[]; loadingNext=false;
@@ -393,7 +393,7 @@ settings.addEventListener('click',function(e){
   if(k==='mode'){autoStop();render(pos.ch,pos.p);}else if(k!=='turn')relayout();
 });
 applyWake();
-document.getElementById('nightbtn').addEventListener('click',function(){
+var nightbtn=document.getElementById('nightbtn');nightbtn.addEventListener('click',function(){
   var to=S.theme==='dark'?(S.lastLight||'paper'):'dark'; setTheme(to,this);
 });
 function commitTheme(v){if(S.theme!=='dark')S.lastLight=S.theme;S.theme=v;saveS();applyVars();}

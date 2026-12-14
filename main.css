@@ -90,7 +90,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .findbody{padding-top:0;padding-bottom:calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .search-title{display:flex;align-items:center;justify-content:space-between;min-height:38px}.search-title h3{margin:0}.search-title .lk{min-height:38px}
 .text-result{display:grid;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}.text-result strong{font-size:13px}.text-result span{font-size:14px}
-.setrow .seg.fs .opt{min-width:44px}.opt:disabled{opacity:.4}.setrow .lb{width:3.5em}.prev{background:var(--card)}
+.setrow .seg.fs .opt{min-width:44px}.opt:disabled{opacity:.4}.setrow .lb{width:4.5em;white-space:nowrap}.prev{background:var(--card)}
 @media(max-width:350px){:root{--side:14px}.tilegrid{gap:8px}.gallery{gap:8px}.tileface{font-size:14px}}
 /* Shelf organization uses the site's paper palette and shared navigation. */
 #wrap{--jj-green:var(--accent);--jj-cell:var(--card);--jj-border:var(--line);--jj-dim:var(--sub);--jj-mint:var(--soft)}

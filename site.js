@@ -48,7 +48,7 @@ var TITLES={home:'小說站',category:'分類',rank:'排行榜',shelf:'書架',s
 function shell(name,back){
   var w=document.getElementById('wrap');
   var tab=null;
-  var h='<header class="hd">'+(name==='home'?'':'<a class="btn bk" href="'+(back||'index.html')+'"><svg class="bki" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg>返回</a>')+'<h1>'+TITLES[name]+'</h1>'+'<a class="btn ib" href="sea.html" aria-label="搜尋">'+svg('search')+'</a>'+'</header><main id="main"></main>';
+  var h='<header class="hd">'+(name==='home'?'':'<a class="btn bk" href="'+(back||'index.html')+'"><svg class="bki" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg>返回</a>')+'<h1>'+TITLES[name]+'</h1>'+'<a class="btn ib" href="shan.html" aria-label="搜尋">'+svg('search')+'</a>'+'</header><main id="main"></main>';
   h+='<nav class="tabbar" aria-label="主選單">'+TABS.map(function(t){return '<a href="'+t[1]+'"'+(t[0]===tab?' aria-current="page"':'')+'>'+svg(t[0])+t[2]+'</a>';}).join('')+'</nav>';
   w.innerHTML=h;return document.getElementById('main');
 }
@@ -95,7 +95,7 @@ P.about=function(m){
   '<h2 class="pg">免責與版權</h2><p class="sum">本站目前的書籍與文字皆為示範用原創內容，不代表任何真實作品。日後若加入正式作品，會標明作者與授權。</p>';
 };
 
-P.notfound=function(m){m.innerHTML='<div class="empty" style="display:flex;flex-direction:column;align-items:center"><p>這個頁面不存在，可能是網址打錯了。</p><a class="btn ob pri" href="index.html">回首頁</a><a class="btn ob" href="sea.html" style="margin-top:10px">去書海</a></div>'+'';};
+P.notfound=function(m){m.innerHTML='<div class="empty" style="display:flex;flex-direction:column;align-items:center"><p>這個頁面不存在，可能是網址打錯了。</p><a class="btn ob pri" href="index.html">回首頁</a><a class="btn ob" href="shan.html" style="margin-top:10px">去書山</a></div>'+'';};
 
 window.SITE={run:function(name,opt){applyTheme();opt=opt||{};var m=shell(name,opt.back||'');applyTheme();
   var bk=document.querySelector('.hd .bk');
