@@ -47,7 +47,7 @@ function shell(name){
   var b=name==='book'?by(qs('id')):null;
   var key=name==='book'?(fromShelf?'shelf':fromShan?'shan':fromSea?'sea':(b?poolOf(b):'shan')):name;
   if(name==='book')document.title=(b?.title||'書籍')+'｜小說站';
-  var title=name==='book'?(b?b.title:'書籍'):TABS.find(t=>t[0]===name)[2];
+  var title=name==='book'?(b?b.title:'書籍'):name==='shan'?'書山-華文小說':name==='sea'?'書海-日本輕小說':TABS.find(t=>t[0]===name)[2];
   var bn='';
   document.getElementById('wrap').innerHTML=bn+'<header class="hd">'+(name==='book'?'<a class="btn ib back" href="'+(key==='shelf'?'index.html'+esc(ref.search):fromShan?'shan.html'+esc(ref.search):fromSea?'sea.html'+esc(ref.search):POOL[key].file)+'" aria-label="返回'+(key==='shelf'?'書架':key==='shan'?'書山':'書海')+'">'+svg('back')+'</a>':'')+'<h1>'+esc(title)+'</h1><button class="btn ib" id="gear" type="button" aria-label="設定" aria-haspopup="dialog">'+svg('gear')+'</button></header><main id="main"></main><nav class="tabbar" aria-label="主選單">'+TABS.map(t=>'<a href="'+t[1]+'"'+(t[0]===key?' aria-current="'+(t[0]===name?'page':'location')+'"':'')+'>'+svg(t[0])+t[2]+'</a>').join('')+'</nav>';
   document.getElementById('gear').onclick=settings;

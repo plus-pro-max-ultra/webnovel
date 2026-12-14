@@ -6,6 +6,7 @@
 .hd{background:var(--bg);height:calc(54px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);padding-right:9px}
 .vban+.hd{padding-top:0;height:54px}
 .hd h1{font-size:20px;letter-spacing:.02em}
+@media(max-width:350px){#wrap[data-page=sea] .hd h1{font-size:18px}}
 .hd .back{margin-left:-13px;width:36px}
 .hd .ib{color:var(--accent)}
 .tabbar{background:var(--bg);height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
