@@ -1,0 +1,12 @@
+node_modules/
+dist/
+
+.dev.vars*
+.wrangler/
+.env*
+*.build.log
+/admin.js
+/cloud-library.js
+/login.js
+/import-worker.js
+/import-worker.js.LEGAL.txt

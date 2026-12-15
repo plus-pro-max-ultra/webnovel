@@ -17,7 +17,8 @@ function conv(s){
   }
   return o;
 }
-function cur(){try{var s=JSON.parse(localStorage.getItem('rd.settings'));return s&&s.script==='simp'?'simp':'trad';}catch(e){return 'trad';}}
+var rdStorage=window.NLState||window.localStorage;
+function cur(){try{var s=JSON.parse(rdStorage.getItem('rd.settings'));return s&&s.script==='simp'?'simp':'trad';}catch(e){return 'trad';}}
 
 var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,NOSCRIPT:1,IFRAME:1};
 var ATTRS=['placeholder','aria-label','title','alt'];
@@ -25,6 +26,7 @@ var texts=new Set(),els=new Set();
 var langOrig=null,mode='trad',raf=0,queue=[];
 
 function convNode(n){
+  if(n.parentElement?.closest('[data-book-text]'))return;
   var v=n.nodeValue;
   if(v===n.__s2tLast)return;
   n.__s2tOrig=v;
@@ -95,9 +97,9 @@ function setMode(m){
   }
 }
 try{
-  var _set=localStorage.setItem.bind(localStorage),_rm=localStorage.removeItem.bind(localStorage);
-  localStorage.setItem=function(k,v){_set(k,v);if(k==='rd.settings')setMode(cur());};
-  localStorage.removeItem=function(k){_rm(k);if(k==='rd.settings')setMode(cur());};
+  var _set=rdStorage.setItem.bind(rdStorage),_rm=rdStorage.removeItem.bind(rdStorage);
+  rdStorage.setItem=function(k,v){_set(k,v);if(k==='rd.settings')setMode(cur());};
+  rdStorage.removeItem=function(k){_rm(k);if(k==='rd.settings')setMode(cur());};
 }catch(e){}
 function boot(){setMode(cur());}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();

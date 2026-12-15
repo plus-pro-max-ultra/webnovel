@@ -1,0 +1,123 @@
+// Browser-level acceptance at iPhone-ish width: bootstrap, key backup,
+// publish a real TXT through the import worker, invite handoff, redeem,
+// library render, reading, and progress sync. Run with the dev server up.
+import puppeteer from 'puppeteer-core';
+import {writeFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+
+const base='http://127.0.0.1:8788';
+const browser=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',
+  args:['--no-sandbox','--disable-dev-shm-usage']});
+const shot=async(page,name)=>{await page.screenshot({path:`/tmp/e2e-${name}.png`});};
+const newTab=async()=>{
+  const p=await (await browser.createBrowserContext()).newPage();
+  await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+  p.on('pageerror',e=>console.log('PAGEERROR:',e.stack));
+  p.on('console',m=>{if(m.type()==='error')console.log('BROWSER:',m.text());});
+  return p;
+};
+let failed=0;const t=(n,f)=>tests.push([n,f]);const tests=[];
+
+const txt='第一章　起點\n'+'天色漸暗，旅人走進小鎮。'.repeat(200)+'\n\n第二章　轉折\n'+'雨聲敲著屋簷，她終於明白。'.repeat(200)+'\n';
+writeFileSync('/tmp/test-book.txt',txt);
+
+let adminPage, inviteLink;
+t('admin bootstrap via UI (390px)',async()=>{
+  adminPage=await newTab();
+  await adminPage.goto(base+'/admin.html',{waitUntil:'networkidle0'});
+  assert.ok(await adminPage.$('#bootstrap:not([hidden])'),'bootstrap section visible');
+  await adminPage.type('#bootstrapForm input[name=secret]','dev-bootstrap-secret');
+  await adminPage.type('#bootstrapForm input[name=username]','站長');
+  await adminPage.type('#bootstrapForm input[name=pw]','admin secret pass');
+  await adminPage.type('#bootstrapForm input[name=pw2]','admin secret pass');
+  await adminPage.type('#bootstrapForm input[name=unlock]','admin book unlock');
+  await adminPage.click('#bootstrapForm button');
+  await adminPage.waitForFunction(()=>document.querySelector('#panel:not([hidden])'),{timeout:20000}).catch(()=>{});
+  // bootstrap reloads the page after success
+  await adminPage.waitForSelector('#panel:not([hidden])',{timeout:6000});
+  await shot(adminPage,'01-admin-panel');
+});
+
+t('publish TXT through the real import worker',async()=>{
+  const input=await adminPage.$('#bookFile');
+  await input.uploadFile('/tmp/test-book.txt');
+  console.log('fixture selected:',await input.evaluate(e=>e.files.length));
+  await input.evaluate(e=>e.dispatchEvent(new Event('change',{bubbles:true})));
+  await adminPage.waitForFunction(()=>document.querySelector('#publishBtn')&&!document.querySelector('#publishBtn').disabled,{timeout:6000});
+  await shot(adminPage,'02-parsed');
+  await adminPage.click('#publishBtn');
+  await adminPage.waitForFunction(()=>/已發布/.test(document.querySelector('#pubOut').textContent),{timeout:9000});
+  await shot(adminPage,'03-published');
+});
+
+t('create invite link',async()=>{
+  await adminPage.click('#inviteForm button[type=submit]');
+  await adminPage.waitForFunction(()=>document.querySelector('#inviteLink').value.includes('#NL1.'),{timeout:7000});
+  inviteLink=await adminPage.$eval('#inviteLink',el=>el.value);
+  assert.ok(inviteLink.includes('login#NL1.'));
+  await adminPage.$eval('#inviteLink', el=>el.value='');
+  await shot(adminPage,'04-invite');
+});
+
+let readerPage;
+t('reader redeems invite, sees recovery code',async()=>{
+  readerPage=await newTab();
+  await readerPage.goto(inviteLink,{waitUntil:'networkidle0'});
+  await readerPage.waitForSelector('#redeem:not([hidden])',{timeout:7000});
+  await shot(readerPage,'05-redeem');
+  await readerPage.type('#redeemForm input[name=username]','小讀者');
+  await readerPage.type('#redeemForm input[name=pw]','reader pass 789');
+  await readerPage.type('#redeemForm input[name=pw2]','reader pass 789');
+  await readerPage.type('#redeemForm input[name=unlock]','reader book unlock');
+  await readerPage.click('#redeemForm button');
+  await readerPage.waitForSelector('#recovery:not([hidden])',{timeout:25000});
+  const code=await readerPage.$eval('#recoveryCode',el=>el.textContent);
+  assert.ok(code.length>10);
+  await readerPage.$eval('#recoveryCode', el=>el.textContent='（僅測試）');
+  await shot(readerPage,'06-recovery');
+  await readerPage.click('#recoveryDone');
+  await readerPage.waitForFunction(()=>/^\/shan(?:\.html)?$/.test(location.pathname),{timeout:7000});
+});
+
+t('library lists the shared book; reader opens and reads it',async()=>{
+  await readerPage.waitForFunction(()=>document.body?.textContent.includes('test-book'),{timeout:6000});
+  await shot(readerPage,'07-library');
+  const link=await readerPage.waitForSelector('a[href*="book.html#id="]',{timeout:7000});
+  await link.click();
+  await readerPage.waitForFunction(()=>document.body?.textContent.includes('第一章'),{timeout:9000});
+  await shot(readerPage,'08-book');
+  const readLink=await readerPage.waitForSelector('a[href*="reader.html#book="]',{timeout:7000});
+  await readLink.click();
+  await readerPage.waitForFunction(()=>document.body?.textContent.includes('天色漸暗'),{timeout:9000});
+  await shot(readerPage,'09-reader');
+});
+
+t('progress syncs to server as ciphertext only',async()=>{
+  await readerPage.evaluate(()=>window.NLC.pushNow());
+  const body=await readerPage.evaluate(async()=>await (await fetch('/api/state?kind=rd-local')).json());
+  assert.ok(body.data&&!body.empty,'state blob exists');
+  assert.ok(!JSON.stringify(body).includes('test-book')&&!JSON.stringify(body).includes('rd.pos'),'no plaintext titles or keys in stored state');
+});
+
+t('new device: same account logs in, library key unlocks with password',async()=>{
+  const p2=await newTab();
+  await p2.goto(base+'/login.html',{waitUntil:'networkidle0'});
+  await p2.type('#loginForm input[name=username]','小讀者');
+  await p2.type('#loginForm input[name=pw]','reader pass 789');
+  await p2.click('#loginForm button');
+  await p2.waitForFunction(()=>/^\/shan(?:\.html)?$/.test(location.pathname),{timeout:6000});
+  await p2.waitForSelector('#nl-gate');
+  await p2.type('#nl-gate input[name=pw]','reader book unlock');
+  await p2.click('#nl-gate button');
+  await p2.waitForSelector('a[href*="book.html#id="]',{timeout:7000});
+  await shot(p2,'10-second-device');
+  await p2.close();
+});
+
+for(const [name,fn] of tests){
+  try{await fn();console.log('ok -',name);}
+  catch(e){failed++;console.log('FAIL -',name,'::',e.message); if(adminPage)console.log(await adminPage.evaluate(()=>['parseOut','pubOut','bootErr'].map(id=>document.getElementById(id)?.textContent)).catch(()=>[]));break;}
+}
+await browser.close();
+console.log(failed?`${failed} FAILED`:`ALL ${tests.length} PASSED`);
+process.exit(failed?1:0);

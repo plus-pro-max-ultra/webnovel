@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>站務管理 · 小說站</title><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="main.css"><style>
+main{max-width:40rem;margin:24px auto;padding:0 16px;display:grid;gap:24px}
+[hidden]{display:none!important}
+section{border:1px solid #ccc;border-radius:10px;padding:16px;display:grid;gap:10px}
+input,button,select,textarea{font-size:1rem;padding:8px;border:1px solid #999;border-radius:8px}
+button{background:#2c2418;color:#fff;border-color:#2c2418;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}
+[data-err],.err{color:#b00020}.quiet{color:#666;font-size:.85rem}
+</style></head><body><main>
+<h1>站務管理</h1>
+<section id="bootstrap" hidden>
+<h2>初次設定管理帳號</h2>
+<p class="quiet">需要 Cloudflare 專案裡設定的管理密鑰。完成後請立刻下載書庫金鑰備份。</p>
+<form id="bootstrapForm" style="display:grid;gap:8px">
+<input name="secret" type="password" placeholder="管理密鑰（伺服器設定）" required>
+<input name="username" placeholder="管理帳號名稱" required>
+<input name="pw" type="password" autocomplete="new-password" placeholder="密碼（至少 12 字）" required>
+<input name="pw2" type="password" autocomplete="new-password" placeholder="再輸入一次密碼" required>
+<input name="unlock" type="password" autocomplete="off" placeholder="不同的解鎖密碼（至少 12 字）" required>
+<button type="submit">建立管理帳號並產生書庫金鑰</button>
+</form><p data-err id="bootErr"></p>
+<p class="quiet">已有帳號？<a href="login.html">前往登入</a></p>
+</section>
+<div id="panel" hidden style="display:grid;gap:24px">
+<section>
+<h2>書庫金鑰</h2>
+<p id="keyState" class="quiet"></p>
+<div id="needKey">
+<input id="keyInput" type="password" autocomplete="off" placeholder="輸入解鎖密碼">
+<label><input type="checkbox" id="recoverKey"> 使用復原碼</label>
+<button id="loadKey" type="button">解鎖書庫</button>
+</div>
+<p id="keyBackup" hidden><button id="downloadKey" type="button">下載金鑰備份（請離線保存）</button></p>
+</section>
+<section>
+<h2>匯入並發布書籍</h2>
+<label>書籍 <select id="replaceBook"><option value="">新增書籍</option></select></label>
+<button type="button" id="removeBook">移除所選書籍</button>
+<input type="file" id="bookFile" accept=".txt,.epub">
+<p id="parseOut" class="quiet"></p>
+<button id="publishBtn" type="button" disabled>加密並發布</button>
+<p id="pubOut" class="quiet"></p>
+</section>
+<section>
+<h2>邀請</h2>
+<form id="inviteForm" style="display:grid;gap:8px">
+<label class="quiet">效期（小時）<input name="hours" type="number" value="24" min="1" max="720"></label>
+<label class="quiet">可用次數<input name="uses" type="number" value="1" min="1" max="100"></label>
+<select name="account" id="account"></select>
+<button type="submit">產生邀請連結</button>
+</form>
+<p id="inviteOut" class="quiet"></p>
+<button id="copyInvite" type="button">複製邀請</button>
+<input id="inviteLink" readonly style="width:100%" onclick="this.select()">
+<table><thead><tr><th>代碼</th><th>金鑰代</th><th>對象</th><th>用量</th><th>到期</th><th></th><th></th></tr></thead><tbody id="inviteList"></tbody></table>
+</section>
+<section>
+<h2>帳號</h2>
+<table><thead><tr><th>帳號</th><th></th><th>狀態</th><th>書庫代</th><th></th></tr></thead><tbody id="accountList"></tbody></table>
+<p class="quiet">停用立即封鎖登入與下載，但無法收回已下載或解密的內容。</p>
+</section>
+<section>
+<h2>發布版本</h2>
+<table><thead><tr><th>版本</th><th>金鑰代</th><th>書數</th><th>大小</th><th></th><th></th></tr></thead><tbody id="pubList"></tbody></table>
+</section>
+</div>
+</main><script src="admin.js"></script></body></html>

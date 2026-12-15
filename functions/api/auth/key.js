@@ -1,0 +1,8 @@
+import {json,bad,getSession} from '../../_lib/core.js';
+export const onRequestGet=async({env,request})=>{
+  const s=await getSession(env,request);
+  if(!s)return bad('請先登入。',401);
+  const row=await env.DB.prepare(`SELECT k.generation,k.wrapped_key,k.wrap_iv,k.recovery_wrapped_key,k.recovery_iv,k.recovery_salt,a.pass_salt AS salt
+     FROM account_keys k JOIN accounts a ON a.id=k.account_id WHERE k.account_id=? ORDER BY k.generation DESC LIMIT 1`).bind(s.id).first();
+  return row?json(row):bad('找不到書庫授權。',404);
+};

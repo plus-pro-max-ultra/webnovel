@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "@xmldom/xmldom": "0.9.12",
+    "fflate": "0.8.4",
+    "opencc-js": "1.4.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "puppeteer-core": "^26.2.0",
+    "wrangler": "^4.173.1"
+  },
+  "scripts": {
+    "build": "esbuild src/import-worker.mjs --bundle --format=iife --platform=browser --target=safari15.4 --minify --outfile=import-worker.js --legal-comments=linked && esbuild src/cloud-library.mjs --bundle --format=iife --platform=browser --target=safari15.4 --minify --outfile=cloud-library.js --legal-comments=linked && esbuild src/page-login.mjs --bundle --format=iife --platform=browser --target=safari15.4 --minify --outfile=login.js --legal-comments=linked && esbuild src/page-admin.mjs --bundle --format=iife --platform=browser --target=safari15.4 --minify --outfile=admin.js --legal-comments=linked",
+    "test": "node --test tests/*.test.mjs shared-library-prep/*.test.mjs",
+    "stage": "npm run build && node src/stage-release.mjs"
+  }
+}
