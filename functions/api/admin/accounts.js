@@ -2,7 +2,7 @@ import {json,bad,getSession,body,wrap,nowIso} from '../../_lib/core.js';
 export const onRequestGet=wrap(async({env,request})=>{
   const s=await getSession(env,request);if(!s||!s.admin)return bad('需要管理權限。',403);
   const {results}=await env.DB.prepare(
-    `SELECT a.id,a.username,a.created_at,a.disabled_at,a.is_admin,
+    `SELECT a.id,a.username,a.created_at,a.disabled_at,a.pending,a.is_admin,
        (SELECT group_concat(k.generation) FROM account_keys k WHERE k.account_id=a.id) AS grants
      FROM accounts a ORDER BY a.created_at`).all();
   return json({accounts:results});

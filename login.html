@@ -7,19 +7,22 @@ button{background:#2c2418;color:#fff;border-color:#2c2418;cursor:pointer}
 [data-err]{color:#b00020;min-height:1.2em;margin:0}
 code{font-size:1.4rem;letter-spacing:.1em;background:#eee;padding:12px;border-radius:8px;display:block;text-align:center;user-select:all}
 </style></head><body><main>
-<section id="login">
+<noscript><p>需要啟用 JavaScript 才能在此裝置安全登入與解鎖。</p></noscript>
+<section id="login" hidden>
 <h1>登入</h1>
-<form id="loginForm" style="display:grid;gap:12px">
+<form method="post" id="loginForm" style="display:grid;gap:12px">
 <input name="username" autocomplete="username" placeholder="帳號" required>
 <input name="pw" type="password" autocomplete="current-password" placeholder="密碼" required>
 <button type="submit">登入</button>
 </form><p data-err id="loginErr"></p>
+<details><summary>我已有邀請碼</summary>
+<form id="inviteCodeForm" method="post" style="display:grid;gap:8px"><input name="code" autocomplete="off" spellcheck="false" placeholder="貼上站方提供的邀請碼" required><button type="submit">開啟邀請</button></form></details>
 <p><a href="about.html">關於本站</a></p>
 </section>
 <section id="redeem" hidden>
 <h1>開通帳號</h1>
 <p>你經由邀請連結進入。設定帳號名稱與密碼後即可進入書庫。</p>
-<form id="redeemForm" style="display:grid;gap:12px">
+<form method="post" id="redeemForm" style="display:grid;gap:12px">
 <input name="username" autocomplete="username" placeholder="帳號名稱（2-40 字）" required>
 <input name="pw" type="password" autocomplete="new-password" placeholder="密碼（至少 12 字）" required>
 <input name="pw2" type="password" autocomplete="new-password" placeholder="再輸入一次密碼" required>
@@ -30,7 +33,7 @@ code{font-size:1.4rem;letter-spacing:.1em;background:#eee;padding:12px;border-ra
 <section id="regrantLogin" hidden>
 <h1>重新授權</h1>
 <p>這是一份帳號重新授權。請先登入原帳號。</p>
-<form id="regrantLoginForm" style="display:grid;gap:12px">
+<form method="post" id="regrantLoginForm" style="display:grid;gap:12px">
 <input name="username" autocomplete="username" placeholder="帳號" required>
 <input name="pw" type="password" autocomplete="current-password" placeholder="密碼" required>
 <button type="submit">登入並繼續</button>
@@ -39,7 +42,7 @@ code{font-size:1.4rem;letter-spacing:.1em;background:#eee;padding:12px;border-ra
 <section id="regrant" hidden>
 <h1>重新授權</h1>
 <p>輸入原本的解鎖密碼，以保留閱讀資料並開通新授權。</p>
-<form id="regrantForm" style="display:grid;gap:12px">
+<form method="post" id="regrantForm" style="display:grid;gap:12px">
 <input name="pw" type="password" autocomplete="new-password" placeholder="解鎖密碼（至少 12 字）" required>
 <button type="submit">完成授權</button>
 </form><p data-err id="regrantErr"></p>

@@ -9,7 +9,7 @@ export const onRequestPost=wrap(async({env,request})=>{
   if(!/^[A-Za-z0-9_-]{43}$/.test(String(claim||'')))return bad('授權無效或已失效。');
   if(!wrapped||!recoveryWrapped||typeof wrapped.ct!=='string'||typeof recoveryWrapped.ct!=='string')return bad('缺少啟用資料。');
   const now=nowIso();
-  const invite=await env.DB.prepare('SELECT id,generation,account_id FROM invites WHERE claim_hash=?').bind(await sha256(claim)).first();
+  const invite=await env.DB.prepare('SELECT id,generation,account_id FROM invites WHERE claim_hash=? AND activation=0').bind(await sha256(claim)).first();
   if(!invite||invite.account_id!==s.id)return bad('授權無效或已失效。',404);
   const use=env.DB.prepare(
     `UPDATE invites SET used_count=used_count+1

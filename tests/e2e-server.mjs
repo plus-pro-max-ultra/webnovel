@@ -65,8 +65,6 @@ t('publish draft -> commit -> activate; chunk round trip byte-exact',async()=>{
   r=await call('admin','PUT',`/api/admin/publish?kind=chunk&version=1&book=bk1&seq=1&iv=${s2.iv}`,s2.data,true);
   r=await call('admin','POST','/api/admin/publish',{action:'commit',version:1});
   assert.deepEqual(r.body,{ok:true,live:1});
-  r=await call('admin','POST','/api/admin/rotate',{action:'activate',generation:1});
-  assert.equal(r.status,200);
   globalThis.__plain={c1,c2,meta};
 });
 
@@ -189,6 +187,26 @@ t('publish v2 then rollback to v1',async()=>{
   assert.deepEqual(r.body,{ok:true,live:1});
   r=await call('reader','GET','/api/library/catalog');
   assert.equal(r.body.version,1);assert.equal(r.body.books[0].id,'bk1');
+});
+
+t('a failed rotation cannot switch the live catalog; abort leaves the prior catalog readable',async()=>{
+  const next=(await call('admin','GET','/api/admin/rotate')).body.next;
+  const grant=(await call('admin','GET','/api/auth/key')).body;
+  const previous=await openKeyBundle('admin pass 123',grant.salt,{iv:grant.wrap_iv,ct:grant.wrapped_key});
+  const wrap=await sealKeyBundle('admin pass 123',newRecoveryCode(),generateLibraryKey(),next,{salt:grant.salt,stateKey:previous.stateKey});
+  let r=await call('admin','POST','/api/admin/rotate',{action:'create',generation:next,...wrap});
+  assert.equal(r.status,200);
+  r=await call('admin','POST','/api/admin/publish',{action:'begin',generation:next});
+  assert.equal(r.status,200);
+  const v=r.body.version;
+  r=await call('admin','POST','/api/admin/publish',{action:'commit',version:v});
+  assert.equal(r.status,409);
+  r=await call('admin','GET','/api/library/catalog');
+  assert.equal(r.body.generation,1);
+  r=await call('admin','POST','/api/admin/rotate',{action:'abort',generation:next});
+  assert.equal(r.status,200);
+  assert.equal((await call('admin','GET','/api/admin/rotate')).body.pending,null);
+  assert.equal((await call('reader','GET','/api/library/catalog')).body.generation,1);
 });
 
 t('logout kills session; tampered chunk fails AAD check',async()=>{

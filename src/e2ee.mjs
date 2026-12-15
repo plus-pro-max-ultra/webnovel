@@ -3,7 +3,7 @@
 // sees a raw library key, unlock secret, password, or book plaintext.
 const utf8=new TextEncoder(), utf16=new TextDecoder();
 const KEY=32, IV=12, PBKDF2_ITER=600_000; // OWASP PBKDF2-HMAC-SHA-256 minimum
-export const CHUNK_SIZE=512*1024; // ciphertext stays far under the D1 2 MB row cap
+export const CHUNK_SIZE=128*1024; // smaller wire chunks limit Free Worker CPU and keep D1 rows below 2 MB
 
 const random=n=>crypto.getRandomValues(new Uint8Array(n));
 export const encode=b=>btoa(Array.from({length:Math.ceil(b.length/8192)},(_,i)=>String.fromCharCode(...b.subarray(i*8192,(i+1)*8192))).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');

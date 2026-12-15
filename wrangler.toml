@@ -6,3 +6,7 @@ compatibility_date = "2026-12-01"
 binding = "DB"
 database_name = "novel-library-db"
 database_id = "00000000-0000-0000-0000-000000000000"
+
+# Never expose production D1 through a preview deploy.
+[env.preview]
+d1_databases = []

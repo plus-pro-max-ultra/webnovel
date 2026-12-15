@@ -13,8 +13,8 @@ const api=async(path,opt={})=>{
   if(!r.ok)throw Object.assign(new Error(body.error||'連線失敗。'),{status:r.status,body});
   return body;
 };
-const kget=id=>Promise.resolve(JSON.parse(sessionStorage.getItem('nl.keys:'+id)||'null'));
-const kput=v=>Promise.resolve(sessionStorage.setItem('nl.keys:'+v.id,JSON.stringify(v)));
+const kget=async id=>JSON.parse(sessionStorage.getItem('nl.keys:'+id)||'null');
+const kput=async v=>{try{sessionStorage.setItem('nl.keys:'+v.id,JSON.stringify(v));}catch{/* Retry unlock next page. */}};
 const kdel=id=>Promise.resolve(sessionStorage.removeItem('nl.keys:'+id));
 const NLC=window.NLC={user:null,libKey:null,stateKey:null,generation:0,version:0,metas:new Map(),async pushNow(){await pushState();},async logout(){await api('/api/auth/logout',{method:'POST'}).catch(()=>{});try{await kdel(NLC.user?.username);}catch{}location.href='login.html';}};
 
@@ -28,7 +28,7 @@ function gate(html){
 }
 function promptUnlock(needsRecovery,warning){
   return new Promise(resolve=>{
-    const el=gate(`<form style="max-width:320px;width:100%;display:grid;gap:12px">
+    const el=gate(`<form method="post" style="max-width:320px;width:100%;display:grid;gap:12px">
       <h1 style="font-size:1.2rem;margin:0">解鎖書庫</h1>
       <p style="margin:0;color:#666">輸入你的解鎖密碼${needsRecovery?'，或改用復原碼':''}。新裝置第一次登入需要這一步。</p>
       <input name="pw" type="password" autocomplete="current-password" placeholder="解鎖密碼" style="padding:10px;font-size:1rem">
@@ -159,4 +159,8 @@ async function sync(){
   return true;
 }
 window.BOOKS=[];
-NovelLibrary.ready=sync().catch(()=>{gate('<p>無法載入書庫。請回到<a href="login.html">帳號頁</a>後重試。</p>');return false;});
+NovelLibrary.ready=sync().catch(e=>{
+  const el=gate('<div><p></p><a href="login.html">返回帳號頁</a></div>');
+  el.querySelector('p').textContent=e.status===403?'此帳號尚未取得新版書庫授權。請向站方索取重新開通連結。':e.status===503?'書庫正在維護，請稍後再試。':'無法載入書庫。請稍後再試。';
+  return false;
+});

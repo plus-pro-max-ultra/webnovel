@@ -36,10 +36,10 @@ export async function getSession(env,request){
   const m=/(?:^|;\s*)nv_session=([A-Za-z0-9_-]+)/.exec(request.headers.get('cookie')||'');
   if(!m)return null;
   const row=await env.DB.prepare(
-    `SELECT s.token_hash,s.expires_at,a.id,a.username_key,a.is_admin,a.disabled_at
+    `SELECT s.token_hash,s.expires_at,a.id,a.username_key,a.is_admin,a.disabled_at,a.pending
      FROM sessions s JOIN accounts a ON a.id=s.account_id
      WHERE s.token_hash=? AND s.revoked_at IS NULL`).bind(await sha256(m[1])).first();
-  if(!row||row.disabled_at||row.expires_at<=nowIso())return null;
+  if(!row||row.disabled_at||row.pending||row.expires_at<=nowIso())return null;
   return {id:row.id,admin:!!row.is_admin,username:row.username_key,tokenHash:row.token_hash};
 }
 export async function revokeSession(env,tokenHash){

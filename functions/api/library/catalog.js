@@ -2,6 +2,7 @@ import {json,bad,getSession,grantFor} from '../../_lib/core.js';
 export const onRequestGet=async({env,request})=>{
   const s=await getSession(env,request);
   if(!s)return bad('請先登入。',401);
+  if(!s.admin&&(await env.DB.prepare('SELECT paused FROM library_control WHERE id=1').first())?.paused)return bad('書庫正在維護，已暫停讀取。',503);
   const g=await grantFor(env,s.id);
   if(!g)return json({empty:true});
   if(g.noGrant)return bad('此帳號尚未取得目前書庫的授權。',403);

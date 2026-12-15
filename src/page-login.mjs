@@ -8,7 +8,10 @@ const api=async(path,opt={})=>{
 };
 const show=id=>{for(const el of document.querySelectorAll('main>section'))el.hidden=el.id!==id;};
 const err=(id,m)=>{$(id).textContent=m||'';};
-function storeKeys(username,out){sessionStorage.setItem('nl.keys:'+username,JSON.stringify({lib:encode(out.libraryKey),state:encode(out.stateKey),gen:out.generation}));}
+function storeKeys(username,out){
+  try{sessionStorage.setItem('nl.keys:'+username,JSON.stringify({lib:encode(out.libraryKey),state:encode(out.stateKey),gen:out.generation}));}
+  catch{/* Ciphertext can still be reopened after login. Do not lose the displayed recovery code. */}
+}
 const next=()=>{const loc=new URLSearchParams(location.search).get('next')||'';return /^(?:index|shan|sea|book|reader|settings|me|admin)\.html(?:[?#]|$)/.test(loc)?loc:'shan.html';};
 async function loginFlow(username,password,redirect=true){
   const salt=(await api('/api/auth/salt?username='+encodeURIComponent(username))).salt;
@@ -23,10 +26,16 @@ $('#loginForm').onsubmit=async e=>{
   try{await loginFlow(String(f.get('username')).trim(),String(f.get('pw')));}
   catch(e2){err('#loginErr',e2.message);}
 };
+$('#inviteCodeForm').onsubmit=e=>{
+  e.preventDefault();
+  const code=String(new FormData(e.target).get('code')||'').trim();
+  try{splitInvite(code);location.replace('/login#'+code);location.reload();}
+  catch{err('#loginErr','邀請碼格式不符。');}
+};
 let pending=null; const hasInvite=Boolean(location.hash); // invite context held only in this tab's memory
 (async()=>{
   const hash=location.hash.slice(1);
-  if(!hash){return;}
+  if(!hash){show('login');return;}
   history.replaceState(null,'',location.pathname+location.search); // fragment never leaves the tab
   try{
     const part=splitInvite(hash);
@@ -37,6 +46,9 @@ let pending=null; const hasInvite=Boolean(location.hash); // invite context held
       const me=await api('/api/auth/me').catch(()=>({loggedIn:false}));
       if(!me.loggedIn){show('regrantLogin');return;}
       pending.username=me.username;show('regrant');return;
+    }
+    if(info.mode==='activate'){
+      const field=$('#redeemForm [name=username]');field.value=info.username;field.readOnly=true;
     }
     show('redeem');
   }catch(e){err('#loginErr','邀請無效或已失效。');show('login');}
@@ -64,7 +76,7 @@ $('#redeemForm').onsubmit=async e=>{
 };
 $('#regrantForm').onsubmit=async e=>{
   e.preventDefault();err('#regrantErr');
-  const f=new FormData(e.target), unlock=String(f.get('pw')).trim();
+  const f=new FormData(e.target), unlock=String(f.get('pw'));
   try{
     const me=await api('/api/auth/me');
     const old=await api('/api/auth/key');

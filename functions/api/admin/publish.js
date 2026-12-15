@@ -7,12 +7,13 @@ export const onRequestGet=wrap(async({env,request})=>{
   const {results}=await env.DB.prepare(
     `SELECT p.version,p.generation,p.live,p.published_at,p.committed,
        (SELECT count(*) FROM catalog_entries e WHERE e.version=p.version) AS books,
-       (SELECT COALESCE(SUM(length(c.data)),0) FROM chunks c WHERE c.version=p.version) AS bytes
+       (SELECT COALESCE(SUM(length(c.data)),0) FROM catalog_entries e JOIN chunks c ON c.version=e.cipher_version AND c.book_id=e.book_id WHERE e.version=p.version) AS bytes
      FROM publications p ORDER BY p.version DESC LIMIT 20`).all();
   return json({publications:results});
 });
 export const onRequestPost=wrap(async({env,request})=>{
-  if(!await admin(env,request))return bad('需要管理權限。',403);
+  const actor=await admin(env,request);
+  if(!actor)return bad('需要管理權限。',403);
   const {action,version,generation,bookId}=await body(request,2048);
   if(action==='begin'){
     // First boot has no active generation yet: an explicit generation is
@@ -22,7 +23,7 @@ export const onRequestPost=wrap(async({env,request})=>{
       const act=await env.DB.prepare('SELECT generation FROM key_generations WHERE active=1').first();
       if(act)g=act.generation;
     }
-    const gen=g===null?null:await env.DB.prepare('SELECT generation FROM key_generations WHERE generation=?').bind(g).first();
+    const gen=g===null?null:await env.DB.prepare('SELECT g.generation FROM key_generations g JOIN account_keys k ON k.generation=g.generation WHERE g.generation=? AND k.account_id=? AND (g.active=1 OR g.staging=1)').bind(g,actor.id).first();
     if(!gen)return bad('尚無書庫金鑰代，請先建立。',409);
     const next=(await env.DB.prepare('SELECT COALESCE(MAX(version),0)+1 AS v FROM publications').first()).v;
     const current=await env.DB.prepare('SELECT version,generation FROM publications WHERE live=1').first();
@@ -31,8 +32,6 @@ export const onRequestPost=wrap(async({env,request})=>{
     if(current?.generation===gen.generation){
       ops.push(env.DB.prepare(`INSERT INTO catalog_entries(version,book_id,meta_ct,meta_iv,cipher_version,chunk_count)
         SELECT ?,book_id,meta_ct,meta_iv,cipher_version,chunk_count FROM catalog_entries WHERE version=?`).bind(next,base));
-      ops.push(env.DB.prepare(`INSERT INTO chunks(version,book_id,seq,iv,data)
-        SELECT ?,book_id,seq,iv,data FROM chunks WHERE version=?`).bind(next,base));
     }
     await env.DB.batch(ops);
     return json({ok:true,version:next,generation:gen.generation});
@@ -48,7 +47,7 @@ export const onRequestPost=wrap(async({env,request})=>{
         env.DB.prepare('UPDATE publications SET live=0 WHERE live=1'),
         env.DB.prepare('UPDATE publications SET live=1 WHERE version=?').bind(version),
         env.DB.prepare('UPDATE key_generations SET active=0 WHERE active=1 AND generation!=?').bind(pub.generation),
-        env.DB.prepare('UPDATE key_generations SET active=1 WHERE generation=?').bind(pub.generation),
+        env.DB.prepare('UPDATE key_generations SET active=1,staging=0 WHERE generation=?').bind(pub.generation),
         env.DB.prepare('UPDATE invites SET revoked_at=? WHERE generation!=? AND revoked_at IS NULL').bind(new Date().toISOString(),pub.generation),
       ]);
     }catch{return bad('草稿不完整或書庫已有新版，請重新建立草稿。',409);}
@@ -60,16 +59,16 @@ export const onRequestPost=wrap(async({env,request})=>{
     return json({ok:true});
   }
   if(action==='abort'){
-    if(pub.live)return bad('不能刪除使用中版本。',409);
-    await env.DB.prepare('DELETE FROM publications WHERE version=?').bind(version).run();
+    if(pub.committed||pub.live)return bad('不能刪除已發布版本。',409);
+    await env.DB.prepare('DELETE FROM publications WHERE version=? AND committed=0').bind(version).run();
     return json({ok:true});
   }
   if(action==='rollback'){
     const current=await env.DB.prepare('SELECT generation FROM publications WHERE live=1').first();
     if(!pub.committed||current?.generation!==pub.generation)return bad('只能回退至同一金鑰代的已發布版本。',409);
     await env.DB.batch([
-      env.DB.prepare('UPDATE publications SET live=0'),
-      env.DB.prepare('UPDATE publications SET live=1 WHERE version=?').bind(version),
+      env.DB.prepare('UPDATE publications SET live=0 WHERE live=1 AND generation=?').bind(pub.generation),
+      env.DB.prepare('UPDATE publications SET live=1 WHERE version=? AND generation=(SELECT generation FROM key_generations WHERE active=1)').bind(version),
     ]);
     return json({ok:true,live:version});
   }
@@ -97,7 +96,7 @@ export const onRequestPut=wrap(async({env,request})=>{
     const bookId=u.searchParams.get('book')||'', seq=Number(u.searchParams.get('seq')), iv=u.searchParams.get('iv')||'';
     if(!/^[A-Za-z0-9_-]{1,64}$/.test(bookId)||!Number.isInteger(seq)||seq<0||!iv)return bad('分塊資料不完整。');
     const data=await request.arrayBuffer();
-    if(!data.byteLength||data.byteLength>1_100_000)return bad('分塊大小不符。');
+    if(!data.byteLength||data.byteLength>128*1024+16)return bad('分塊大小不符。');
     await env.DB.prepare(
       `INSERT INTO chunks(version,book_id,seq,iv,data) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM publications WHERE version=? AND committed=0)
        ON CONFLICT(version,book_id,seq) DO UPDATE SET iv=excluded.iv,data=excluded.data`)

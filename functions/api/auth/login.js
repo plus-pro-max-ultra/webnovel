@@ -6,7 +6,7 @@ export const onRequestPost=wrap(async({env,request})=>{
   const key=String(username||'').trim().toLowerCase();
   if(!key||typeof verifier!=='string')return bad('帳號或密碼錯誤。');
   if(!await allow(env,'login-user',key,10))return bad('嘗試次數過多，請稍後再試。',429);
-  const row=await env.DB.prepare('SELECT id,pass_hash,is_admin FROM accounts WHERE username_key=? AND disabled_at IS NULL').bind(key).first();
+  const row=await env.DB.prepare('SELECT id,pass_hash,is_admin FROM accounts WHERE username_key=? AND disabled_at IS NULL AND pending=0').bind(key).first();
   const expected=row?row.pass_hash:'_'.repeat(43);
   const ok=constEqual(await verifierHash(env.SERVER_PEPPER,verifier),expected);
   if(!row||!ok)return bad('帳號或密碼錯誤。',401);

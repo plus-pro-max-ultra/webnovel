@@ -6,9 +6,9 @@ cd "$(dirname "$0")/.."
 [[ -f .dev.vars ]] || { echo 'Create a local-only .dev.vars as described in OWNER-DEPLOY.md.'; exit 1; }
 state=$(mktemp -d)
 dev=''
-trap 'if [[ -n "$dev" ]]; then kill "$dev" 2>/tmp/webnovel-test-stop.log || true; wait "$dev" || true; fi; rm -rf "$state"' EXIT
+trap 'if [[ -n "$dev" ]]; then kill -- -"$dev" 2>/tmp/webnovel-test-stop.log || true; wait "$dev" || true; fi; rm -rf "$state"' EXIT
 npx wrangler d1 execute novel-library-db --local --persist-to "$state" --file=sync-cloudflare/schema-v17.sql >"$state/d1.log" 2>&1 || { cat "$state/d1.log"; exit 1; }
-node node_modules/wrangler/bin/wrangler.js pages dev dist --port 8788 --inspector-port 0 --persist-to "$state" >"$state/pages.log" 2>&1 &
+setsid node node_modules/wrangler/bin/wrangler.js pages dev dist --port 8788 --inspector-port 0 --persist-to "$state" >"$state/pages.log" 2>&1 &
 dev=$!
 for i in {1..30}; do
   kill -0 "$dev" || { cat "$state/pages.log"; exit 1; }

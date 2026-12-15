@@ -2,13 +2,13 @@
 -- private per-account state. No plaintext books, titles, passwords, or key material
 -- beyond sealed envelopes are ever stored.
 
-PRAGMA foreign_keys = ON;
-
 CREATE TABLE IF NOT EXISTS key_generations (
   generation   INTEGER PRIMARY KEY,
   created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  active       INTEGER NOT NULL DEFAULT 0 CHECK (active IN (0,1))
+  active       INTEGER NOT NULL DEFAULT 0 CHECK (active IN (0,1)),
+  staging      INTEGER NOT NULL DEFAULT 0 CHECK (staging IN (0,1) AND (active=0 OR staging=0))
 );
+CREATE UNIQUE INDEX IF NOT EXISTS one_staging_generation ON key_generations(staging) WHERE staging=1;
 -- At most one active generation.
 CREATE UNIQUE INDEX IF NOT EXISTS one_active_generation ON key_generations(active) WHERE active = 1;
 
@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS accounts (
   username_key  TEXT NOT NULL UNIQUE,             -- normalized lookup form
   pass_salt     TEXT NOT NULL,
   pass_hash     TEXT NOT NULL,                    -- PBKDF2 verifier, parameters embedded
+  pending       INTEGER NOT NULL DEFAULT 0 CHECK(pending IN (0,1)),
   is_admin      INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0,1)),
   created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   disabled_at   TEXT
@@ -49,7 +50,8 @@ CREATE TABLE IF NOT EXISTS invites (
   max_uses      INTEGER NOT NULL DEFAULT 1 CHECK (max_uses >= 1),
   used_count    INTEGER NOT NULL DEFAULT 0,
   revoked_at    TEXT,
-  account_id    TEXT REFERENCES accounts(id),     -- set for re-grant invites bound to an existing account
+  account_id    TEXT REFERENCES accounts(id),     -- reserved account activation or a re-grant
+  activation    INTEGER NOT NULL DEFAULT 0 CHECK(activation IN (0,1)),
   created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
@@ -115,8 +117,20 @@ CREATE TABLE IF NOT EXISTS rate_limits (
 CREATE TRIGGER IF NOT EXISTS publication_complete BEFORE UPDATE OF committed ON publications
 WHEN NEW.committed=1 AND OLD.committed=0 AND (
   (NEW.base_version IS NOT (SELECT version FROM publications WHERE live=1)) OR
+  (NEW.generation != (SELECT generation FROM key_generations WHERE active=1) AND (
+    NOT EXISTS(SELECT 1 FROM key_generations g WHERE g.generation=NEW.generation AND g.staging=1) OR
+    EXISTS (SELECT book_id FROM catalog_entries WHERE version=NEW.base_version EXCEPT SELECT book_id FROM catalog_entries WHERE version=NEW.version) OR
+    EXISTS (SELECT book_id FROM catalog_entries WHERE version=NEW.version EXCEPT SELECT book_id FROM catalog_entries WHERE version=NEW.base_version) OR
+    EXISTS(SELECT 1 FROM catalog_entries WHERE version=NEW.version AND cipher_version!=NEW.version)
+  )) OR
   EXISTS (SELECT 1 FROM catalog_entries e WHERE e.version=NEW.version AND (
-    e.chunk_count != (SELECT count(*) FROM chunks WHERE version=e.version AND book_id=e.book_id)
-    OR EXISTS (SELECT 1 FROM chunks WHERE version=e.version AND book_id=e.book_id AND (seq<0 OR seq>=e.chunk_count))
+    e.chunk_count != (SELECT count(*) FROM chunks WHERE version=e.cipher_version AND book_id=e.book_id)
+    OR EXISTS (SELECT 1 FROM chunks WHERE version=e.cipher_version AND book_id=e.book_id AND (seq<0 OR seq>=e.chunk_count))
   ))
 ) BEGIN SELECT RAISE(ABORT,'invalid draft'); END;
+
+CREATE TABLE IF NOT EXISTS library_control (
+  id INTEGER PRIMARY KEY CHECK(id=1),
+  paused INTEGER NOT NULL CHECK(paused IN (0,1))
+);
+INSERT INTO library_control(id,paused) VALUES(1,0) ON CONFLICT(id) DO NOTHING;

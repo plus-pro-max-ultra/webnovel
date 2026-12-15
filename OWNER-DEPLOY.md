@@ -1,63 +1,73 @@
-# 小說站 v1.7 · Cloudflare 由站方操作
+# 小說站 v1.7 · 由站方直接部署正式版
 
-這是預覽部署手冊，不是正式上線通知。先用空的測試資料庫和自製短文驗證，不匯入正式書籍或讀者。Cloudflare 帳號、帳單、權限、部署及平台設定均由站方操作；不用交出 Cloudflare 帳密或權杖。站務日常（書籍、邀請、讀者帳號）走網站的 `/admin`，不必登入 Cloudflare。
+這份手冊取代 `acceptance-v17` 預覽手冊。不必部署預覽、不必另做驗收回合。Cloudflare 由你方操作；不用把 Cloudflare 帳密、權杖、資料庫備份或任何解鎖資料交給我。只回傳正式站網址即可。
 
-## 1. 第一次：只部署預覽
+## 1. 取得正式版，確認帳戶
 
-以電腦終端機執行。下列 `novel-library`、`novel-library-preview` 是臨時技術名稱，確定與帳戶內既有專案不衝突才建立。若 Cloudflare 要求付費方案，停下來，不啟用。
+在 Mac 終端機執行。使用 Node.js 22（本版以 Node 22 驗證）。這個分支只放發布原始碼，不會自動上 Cloudflare。若舊資料夾仍有預覽設定，請使用下面的**新工作目錄**。
 
 ```sh
-# 使用本次交付的版本。不要用 main，也不要把整個 GitHub repo 當成發布目錄。
-git clone --branch production-shared-library-v17 --single-branch https://github.com/plus-pro-max-ultra/webnovel.git
-cd webnovel
+node --version
+git clone --branch production-shared-library-release --single-branch https://github.com/plus-pro-max-ultra/webnovel.git webnovel-release
+cd webnovel-release
+git rev-parse HEAD
 npm ci
-npm test
 npm run stage
+cat dist/build-id.txt
 npx wrangler whoami
 ```
 
-若尚未登入，在你的電腦執行 `npx wrangler login`；瀏覽器核准後重跑 `npx wrangler whoami`。多個帳戶時先核對擁有者，再在終端機設定 `CLOUDFLARE_ACCOUNT_ID` 為你選定的帳戶 ID。若看見非預期帳戶或專案，停止。第一次才需建立資源：
+將 commit 與交付訊息中的值核對。尚未登入時，你方自行執行 `npx wrangler login`，再跑一次 `npx wrangler whoami`。若有多個帳戶，將 `CLOUDFLARE_ACCOUNT_ID` 設為你選定的帳戶 ID 後再往下做。若任何步驟要求升級或付費，先停，不啟用。
+
+## 2. 一次性正式設定
+
+1. 執行 `npx wrangler pages project list`。下列 `novel-library` 是技術代號，不是站名、也不用買網域。若已有你方為小說站建立的同名專案，確認它是 Direct Upload、正式分支是 `main`；符合才沿用，不要重建。若屬於別的專案或用途不明，停止，不要把它覆蓋。
+2. 新專案才需要 `npx wrangler pages project create novel-library --production-branch main`。建立一個空的**正式**資料庫；不能套用到預覽或其他專案。若已有同名資料庫或曾部分執行，先查 `npx wrangler d1 list`，不要對未確認的資料庫重跑初始化。
 
 ```sh
-npx wrangler pages project create novel-library --production-branch main
-npx wrangler d1 create novel-library-preview --update-config=false
+npx wrangler d1 create novel-library-production --update-config=false
+npx wrangler d1 info novel-library-production
 ```
 
-建立 D1 後，把 D1 指令回傳的 `database_id` 帶入這份工作副本的 `wrangler.toml`，將 `database_name` 改成 `novel-library-preview`。保留 `binding = "DB"`，不要提交這份個人設定。此工作副本目前只綁測試資料庫，不得用它部署 `main`。執行前確認列出的資料庫 ID 屬於 `novel-library-preview`：
+3. 在工作副本的 `wrangler.toml`，保留 `binding = "DB"`，把頂層 `database_name` 改為 `novel-library-production`，`database_id` 改為剛建立的正式 ID。保留 `[env.preview]` 的空綁定，不提交個人設定。
 
 ```sh
-npx wrangler d1 list
-npx wrangler d1 execute novel-library-preview --remote --file=sync-cloudflare/schema-v17.sql
+npx wrangler d1 execute novel-library-production --remote --file=sync-cloudflare/schema-v17.sql
+npx wrangler d1 execute novel-library-production --remote --command 'SELECT count(*) AS accounts FROM accounts; SELECT paused FROM library_control WHERE id=1;'
 ```
 
-Cloudflare Dashboard → Workers & Pages → `novel-library` → Settings → Variables and Secrets。選 **Preview**，新增兩個 **Secret**：`ADMIN_BOOTSTRAP_SECRET`（一次性站長設定密鑰）和 `SERVER_PEPPER`（伺服器用的長期秘密）。兩者各用密碼管理器產生獨立的長隨機值。保留 `SERVER_PEPPER`，隨意更換會讓舊帳號無法登入。兩者不寫入 Git、不在聊天貼出。若預覽網址啟用 Cloudflare Access，先核對費用與預覽環境作用範圍；未限制前，預覽殼層本身可能公開，只能使用虛構測試資料。
+新資料庫的 `accounts` 和 `paused` 都應是 0。不符就停，不修改資料。
+
+4. Cloudflare Dashboard → Workers & Pages → `novel-library` → Settings → Variables and Secrets。選 **Production**，新增兩個 **Secret**：`ADMIN_BOOTSTRAP_SECRET`（首次建站長帳號使用）及 `SERVER_PEPPER`（驗證登入使用）。各自從你方密碼管理器產生不同的長隨機值，保存於你方；不要檢入 Git 或貼到聊天。`SERVER_PEPPER` 必須維持不變，換值會使現有帳號無法登入。不要使用預覽的密鑰。
+
+## 3. 部署正式站
+
+工作目錄應是 `webnovel-release`，要上傳的只有 `dist` 和 Wrangler 自動收錄的 Pages Functions，不是整個 GitHub 儲存庫。不要使用預覽 ZIP 或拖放上傳。
 
 ```sh
-# 若指令或畫面顯示 production，取消，不要繼續。
-npx wrangler pages deploy dist --project-name novel-library --branch acceptance-v17 --commit-hash "$(git rev-parse HEAD)"
+npx wrangler pages deploy dist --project-name novel-library --branch main --commit-hash "$(git rev-parse HEAD)"
+npx wrangler pages deployment list --project-name novel-library --environment production
 ```
 
-只回傳 Wrangler 顯示的預覽網址（不用回傳任何秘密）。部署成功只代表檔案上傳，並非完成驗收。先核對 `/build-id.txt` 等於本機 `dist/build-id.txt`，再測未登入不能讀 `/api/library/catalog`（401），由站方進 `/admin` 建首個測試管理帳號；登入密碼、解鎖密碼須不同。保存測試復原資料，不把它和正式資料混用。驗收測試包括 TXT / EPUB、第二裝置登入與解鎖、兩位讀者看同一份書庫但讀取不同進度、邀請過期／撤銷、停用後重新整理拿不到新內容，以及 iPhone Safari。Cloudflare Free 的 CPU、請求與 D1 空間也要在此環境量測。路由或密鑰配置錯誤先修正，再重發 Preview，不發 main。
+回傳 Dashboard 專案 Overview 顯示的正式站網址（`pages.dev`），不用回傳任何秘密。收到後我會從外部核對部署版本及未登入封鎖，不會要求你做試辦。站方本人在正式站的 `/admin` 建立管理員，使用你方剛設的首次設定密鑰，登入及解鎖密碼分開。下載管理金鑰備份並離線保管，確認保存後，可移除首次設定密鑰；**不要移除 `SERVER_PEPPER`**。僅匯入你有權提供的書籍。舊 GitHub 站及六本樣書不在新版上傳內容內；等正式網址核對後，再安排撤下舊公開入口及樣書，避免先斷線。
 
-## 2. 日常更新：準備、批准和操作分開
+## 4. 維護與意外處理
 
-- 書籍、邀請、帳號停用：站方在 `/admin` 操作，不需要第二次平台授權或部署。帳號停用只阻止新的登入、讀取；已解密的副本無法收回。
-- 網頁文字、修錯及一般預設值：先在獨立 GitHub 分支準備、測試。GitHub 沒有連 Cloudflare 自動發布；站方從指定 commit 建置並在自己的終端機執行部署。不必反覆打開 Dashboard，也不必交出權杖。
-- 版面、功能、資料、登入、權限、安全設定等重大變更：同一份提交先發 Preview 給站方驗收。站方批准後，才由站方另跑正式部署。尚未批准時，不執行任何 `--branch main`。
-- Cloudflare 帳戶、成員、密鑰、帳單、網域 DNS、平台設定、刪除資源：都是站方的操作。變更前先確認環境名稱；費用或帳戶範圍有變就先停。
+- 書籍、邀請、帳號停用及重發授權在 `/admin` 操作，不需重新部署。留白可發一般邀請；填指定名稱可先建立待開通帳號；對方用一次性邀請碼／連結自訂登入及解鎖密碼。
+- 程式及預設設定在獨立 GitHub 分支準備。Cloudflare 不會因 GitHub 提交自動發布。之後用確認過的版本重建 `dist`，由你方以相同 CLI 指令部署，不用每次打開 Dashboard。帳戶、付費、網域、密鑰和改綁資料庫均由你方處理。
+- 懷疑書庫金鑰外洩：在 `/admin` 暫停讀者存取，停用不再授權的帳號，再用管理員解鎖密碼啟動「更換金鑰並重加密全部書籍」。完成後另存新版備份，向要保留的讀者逐一重發授權，再恢復讀取。讀者用原帳號及原解鎖密碼接受新授權，原進度與設定保留。先前已取得的明文或金鑰無法收回。若容量或上傳失敗，舊書庫不切換；保留暫停，取消未發布草稿後查原因，勿回退到較舊金鑰。換鑰前用 `npx wrangler d1 info novel-library-production` 檢查容量，保留足以另存一份全書庫密文的空間。Free 的資料庫上限是 500 MB；容量不足不要自動升級。
+- 已有舊正式版本且只有程式故障：Pages 專案 → Deployments → 上次可用的正式版本 → **Rollback to this deployment**。Pages 回退不會還原 D1、帳號、密鑰或權限；不要把程式回退當成資料庫還原。`/admin` 的書庫版本回退只允許同一金鑰代。
+- 第一次部署沒有舊正式版本。若需下線且進不了 `/admin`，以下指令只發布靜態維護頁，保留 D1 並暫停整站 Functions。修正後用原工作目錄的正式部署指令恢復。若無法確認目前 Cloudflare 帳戶及目標專案，先停。
 
-## 3. 正式部署與回退：預覽驗收後才做
+```sh
+ROOT="$PWD"
+STOP="$(mktemp -d)"
+cp ops/maintenance.html "$STOP/index.html"
+(cd "$STOP" && node "$ROOT/node_modules/wrangler/bin/wrangler.js" pages deploy . --project-name novel-library --branch main)
+```
 
-此版尚未取得正式部署批准。正式部署前，另建一個獨立的正式 D1，套用已確認的正確 schema，將正式環境的 `DB` 指到正式 D1、預覽環境的 `DB` 固定指到預覽 D1。Wrangler 設定採頂層正式 binding、`[[env.preview.d1_databases]]` 獨立預覽 binding；兩個環境各自保存秘密。核對帳戶、專案、資料庫 ID、發布 commit 與 `build-id.txt`；使用驗收過的相同 commit 和新建的乾淨 `dist`。只有收到正式批准後才以 `--branch main` 部署。不能把測試讀者、測試書、測試密鑰搬到正式環境。
+## 仍要清楚的界線
 
-若只是網站程式有問題，站方到 Pages 專案 → Deployments → 已驗證的上個正式部署右側 ⋯ → **Rollback to this deployment**。第一次正式部署沒有舊正式版可回退。Pages 回退不回復 D1、密鑰、帳號或授權；資料庫遷移若不向後相容，先停下來，不可用盲目回退取代復原計畫。書庫內容回退是 `/admin` 的另一個操作，只回同一把書庫金鑰下已發布的版本，不恢復被停用的帳號。
+正式版是連線閱讀；登出、清除網站資料或換裝置可能須重新登入及解鎖。請保存兩組密碼與復原碼。實體 iPhone Safari 和你方 Cloudflare Free 的實際容量／執行時間未在本機量得，不把本機結果當成實機或零費用保證。密文保護無法防止被惡意替換的前端讀取你輸入的資料，因此核對部署 commit 和管理部署權限很重要。
 
-## 本機驗證（不連 Cloudflare 帳戶）
-
-`npm ci`、`npm test`、`npm run stage`。建立已被 Git 忽略的 `.dev.vars`，用拋棄式測試值 `ADMIN_BOOTSTRAP_SECRET=dev-bootstrap-secret` 與 `SERVER_PEPPER=dev-pepper` 各一行。執行 `bash tests/test-local.sh`；若電腦有 Google Chrome，另執行 `bash tests/test-local.sh tests/e2e-browser.mjs`。測試值不能用於 Cloudflare 預覽或正式環境。重新建置前把舊 `dist` 移走，避免混入上版檔案。
-
-## 尚未放行的項目
-
-正式資料、真機 Safari、雲端效能與備份／復原演練尚未驗收。瀏覽器版目前以線上使用為主；不可把預覽當離線閱讀承諾。讀者自助註冊只透過邀請開通；站方逐一預建完整帳密與完整金鑰輪替工作流仍不是這個版本已驗收的功能。網站可保護資料庫中的密文，不能防止惡意替換前端後攔截解鎖；所以保護部署權限、核對 commit 及預覽尤其重要。
-
-官方參考：[Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) · [Preview deployments](https://developers.cloudflare.com/pages/configuration/preview-deployments/) · [Pages bindings and secrets](https://developers.cloudflare.com/pages/functions/bindings/) · [Wrangler configuration](https://developers.cloudflare.com/pages/functions/wrangler-configuration/) · [D1 CLI](https://developers.cloudflare.com/d1/wrangler-commands/) · [Rollbacks](https://developers.cloudflare.com/pages/configuration/rollbacks/)
+官方文件：[Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) · [Bindings and secrets](https://developers.cloudflare.com/pages/functions/bindings/) · [Wrangler configuration](https://developers.cloudflare.com/pages/functions/wrangler-configuration/) · [D1 commands](https://developers.cloudflare.com/d1/wrangler-commands/) · [D1 limits](https://developers.cloudflare.com/d1/platform/limits/) · [Pages rollbacks](https://developers.cloudflare.com/pages/configuration/rollbacks/)
