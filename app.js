@@ -1,7 +1,7 @@
 (async function(){
 'use strict';
 var rdStorage=window.NLState||window.localStorage;
-if(window.NovelLibrary)await window.NovelLibrary.ready;
+if(window.NovelLibrary){var _ok=await window.NovelLibrary.ready;if(!_ok)return;}
 var qs=new URLSearchParams(location.hash.length>1 ? location.hash.slice(1) : location.search);
 var BK=(window.BOOKS||[]).filter(function(b){return b.id===qs.get('book');})[0]||(qs.get('book')===null?window.BOOKS[0]:null);
 if(!BK){location.replace('book.html#id='+encodeURIComponent(qs.get('book')||''));return;}
@@ -79,8 +79,14 @@ function applyVars(){
 }
 
 /* ---------- loading ---------- */
-function loadChapter(i){return new Promise(function(res,rej){setTimeout(function(){
-  if(failOnce[i]){failOnce[i]=false;rej(new Error('fail'));}else res(CH[i]);},450*K);});}
+var bookLoading=null;
+function ensureBook(){
+  if(!BK._cloudStub||!window.NovelLibrary||!window.NovelLibrary.loadBook)return Promise.resolve();
+  if(!bookLoading)bookLoading=window.NovelLibrary.loadBook(BID).then(function(nb){BK=nb;CH=nb.chapters;N=CH.length;cache={};});
+  return bookLoading;
+}
+function loadChapter(i){return ensureBook().then(function(){return new Promise(function(res,rej){setTimeout(function(){
+  if(failOnce[i]){failOnce[i]=false;rej(new Error('fail'));}else res(CH[i]);},450*K);});});}
 
 /* ---------- scroll mode ---------- */
 var userScrolled=false, scrollEl=null, loaded=[], loadingNext=false, pager=null;

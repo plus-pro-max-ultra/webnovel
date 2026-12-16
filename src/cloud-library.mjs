@@ -1,7 +1,8 @@
 // Cloud library bridge: replaces the guest-only local library with the shared
 // encrypted library. Loaded after local-library.js on every gated page; it
 // chains NovelLibrary.ready so existing pages render only after the session,
-// key unlock, catalog, and (for ?id= pages) the full book are in place.
+// key unlock, catalog, and private state are in place. Full books download on
+// demand through NovelLibrary.loadBook so page switches never wait on content.
 import {openKeyBundle,openRecoveryBundle,decryptMeta,decryptChunk,encryptState,decryptState,decode,encode,CHUNK_SIZE} from './e2ee.mjs';
 window.NL_SERVER=true;
 const PUBLIC=new Set(['login.html','admin.html','about.html','privacy.html','terms.html','404.html','']);
@@ -66,12 +67,12 @@ async function unlock(){
 }
 async function fetchBook(id){
   const meta=NLC.metas.get(id);
-  const total=meta.chunks, parts=[];
-  for(let s=0;s<total;s++){
+  const total=meta.chunks;
+  const parts=await Promise.all(Array.from({length:total},async(_,s)=>{
     const r=await fetch(`/api/library/chunk?book=${encodeURIComponent(id)}&seq=${s}`,{credentials:'same-origin'});
     if(!r.ok)throw new Error('下載失敗。');
-    parts.push(await decryptChunk(NLC.libKey,`${meta.cipherVersion}:${id}:${s}`,{iv:r.headers.get('x-nl-iv'),data:new Uint8Array(await r.arrayBuffer())}));
-  }
+    return decryptChunk(NLC.libKey,`${meta.cipherVersion}:${id}:${s}`,{iv:r.headers.get('x-nl-iv'),data:new Uint8Array(await r.arrayBuffer())});
+  }));
   const all=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));
   let off=0;for(const p of parts){all.set(p,off);off+=p.length;}
   const book=JSON.parse(new TextDecoder().decode(all));
@@ -81,7 +82,13 @@ async function fetchBook(id){
   if(i>=0)window.BOOKS.splice(i,1,book);else window.BOOKS.push(book);
   return book;
 }
-const ensureFull=fetchBook;
+const bookFetches=new Map();
+function loadBook(id){
+  const have=window.BOOKS.find(b=>b.id===id);
+  if(have&&!have._cloudStub)return Promise.resolve(have);
+  if(!bookFetches.has(id))bookFetches.set(id,fetchBook(id).finally(()=>bookFetches.delete(id)));
+  return bookFetches.get(id);
+}
 // A page starts empty, then opens only the signed-in account's encrypted state.
 // Never migrate unscoped legacy `rd.*` data into a reader's account.
 const privateData=new Map(), dirty=new Map();
@@ -130,13 +137,14 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 async function sync(){
   if(PUBLIC.has(page()))return true;
+  const catEarly=api('/api/library/catalog');
   let me;
   try{me=await api('/api/auth/me');}catch{me={loggedIn:false};}
-  if(!me.loggedIn){location.replace('login.html?next='+encodeURIComponent(page()+location.search+location.hash));return false;}
+  if(!me.loggedIn){catEarly.catch(()=>{});location.replace('login.html?next='+encodeURIComponent(page()+location.search+location.hash));return false;}
   NLC.user=me;
   document.documentElement.dataset.nlUser=me.username;
   if(me.admin)document.documentElement.dataset.nlAdmin='1';
-  const cat=await api('/api/library/catalog');
+  const cat=await catEarly;
   if(cat.empty)return true;
   NLC.currentGen=cat.generation;
   await unlock();
@@ -151,14 +159,11 @@ async function sync(){
     const i=window.BOOKS.findIndex(x=>x.id===b.id);
     if(i>=0)window.BOOKS.splice(i,1,stub);else window.BOOKS.push(stub);
   }
-  const query=new URLSearchParams(location.hash.slice(1)||location.search);
-  const wanted=query.get('id')||query.get('book');
-  if(wanted&&NLC.metas.has(wanted))await ensureFull(wanted);
-
   await pullState();
   return true;
 }
 window.BOOKS=[];
+NovelLibrary.loadBook=loadBook;
 NovelLibrary.ready=sync().catch(e=>{
   const el=gate('<div><p></p><a href="login.html">返回帳號頁</a></div>');
   el.querySelector('p').textContent=e.status===403?'此帳號尚未取得新版書庫授權。請向站方索取重新開通連結。':e.status===503?'書庫正在維護，請稍後再試。':'無法載入書庫。請稍後再試。';

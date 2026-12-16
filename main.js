@@ -422,5 +422,5 @@ P.me=function(m){
     };
   }draw();
 };
-window.V2={run:function(name){applyTheme();document.getElementById('wrap').dataset.page=name;var m=shell(name);applyTheme();P[name](m);}};
+window.V2={shell:function(name){applyTheme();document.getElementById('wrap').dataset.page=name;shell(name);},run:function(name){applyTheme();document.getElementById('wrap').dataset.page=name;var m=shell(name);applyTheme();P[name](m);}};
 })();

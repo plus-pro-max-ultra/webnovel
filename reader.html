@@ -11,7 +11,7 @@
 </head>
 <body>
 <div id="app" data-theme="paper">
-  <main id="reader" aria-label="閱讀區"></main>
+  <main id="reader" aria-label="閱讀區"><div id="scroll"><div class="skel"><i style="width:100%"></i><i style="width:92%"></i><i style="width:100%"></i><i style="width:64%"></i><i style="height:0;margin-bottom:calc(var(--fs)*.7)"></i><i style="width:100%"></i><i style="width:88%"></i><i style="width:100%"></i><i style="width:48%"></i></div></div></main>
 
   <header id="topbar" class="bar top" aria-hidden="true">
     <button id="backbtn" class="btn tbtn bk" type="button" aria-label="返回書籍頁"><svg class="bki" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg>返回</button>
@@ -118,6 +118,6 @@
 </div>
 <script src="data.js"></script><script src="local-library.js"></script><script src="cloud-library.js"></script>
 <script src="s2t.js?v=2"></script>
-<script>NovelLibrary.ready.then(function(ok){if(!ok)return;var s=document.createElement("script");s.src="app.js?v=7";document.body.appendChild(s);});</script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
