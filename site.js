@@ -96,7 +96,7 @@ P.about=function(m){
 
 P.notfound=function(m){m.innerHTML='<div class="empty" style="display:flex;flex-direction:column;align-items:center"><p>這個頁面不存在，可能是網址打錯了。</p><a class="btn ob pri" href="index.html">回首頁</a><a class="btn ob" href="shan.html" style="margin-top:10px">去書山</a></div>'+'';};
 
-window.SITE={shell:function(name,opt){applyTheme();opt=opt||{};shell(name,opt.back||'');},run:function(name,opt){applyTheme();opt=opt||{};var m=shell(name,opt.back||'');applyTheme();
+window.SITE={shell:function(name,opt){applyTheme();opt=opt||{};shell(name,opt.back||'');},run:function(name,opt){S=cleanS(ld('rd.settings',DEF));applyTheme();opt=opt||{};var m=shell(name,opt.back||'');applyTheme();
   var bk=document.querySelector('.hd .bk');
   if(bk&&(name==='book'||name==='search'||name==='author'))bk.addEventListener('click',function(e){var same=false;try{var u=new URL(document.referrer);same=u.origin===location.origin&&!/(reader|404)\.html$/.test(u.pathname)&&u.pathname!==location.pathname;}catch(x){}
     if(same&&history.length>1){e.preventDefault();history.back();}});

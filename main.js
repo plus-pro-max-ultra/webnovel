@@ -422,5 +422,9 @@ P.me=function(m){
     };
   }draw();
 };
-window.V2={shell:function(name){applyTheme();document.getElementById('wrap').dataset.page=name;shell(name);},run:function(name){applyTheme();document.getElementById('wrap').dataset.page=name;var m=shell(name);applyTheme();P[name](m);}};
+window.V2={shell:function(name){applyTheme();document.getElementById('wrap').dataset.page=name;shell(name);document.getElementById('gear').disabled=true;},run:function(name){
+  // Cloud pages paint a shell before the account snapshot is decrypted.
+  S=cleanS(ld('rd.settings',DEF));
+  applyTheme();document.getElementById('wrap').dataset.page=name;var m=shell(name);applyTheme();P[name](m);
+}};
 })();

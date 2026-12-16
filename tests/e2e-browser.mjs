@@ -144,6 +144,50 @@ t('paged reader resumes at the saved paragraph after cloud download',async()=>{
   await shot(readerPage,'09-paged-resume');
 });
 
+
+t('saved settings survive page switches and a single-field edit',async()=>{
+  const book=await readerPage.evaluate(()=>new URLSearchParams(location.hash.slice(1)).get('book'));
+  await readerPage.goto(base+'/settings?settings-test=seed',{waitUntil:'domcontentloaded'});
+  await readerPage.waitForSelector('[data-key=theme] [data-v=dark]');
+  for(const control of ['[data-key=theme] [data-v=dark]','[data-key=zoom] [data-v="85"]','[data-key=font] [data-v=serif]','#fu'])await readerPage.click(control);
+  await readerPage.evaluate(()=>NLC.pushNow());
+  const read=()=>readerPage.evaluate(()=>({prefs:JSON.parse(NLState.getItem('rd.settings')),theme:document.documentElement.dataset.theme,zoom:document.documentElement.style.zoom,font:document.documentElement.dataset.font}));
+  // Reproduce an early-shell click while the settings fetch is still pending.
+  const pending=await readerPage.evaluateOnNewDocument(()=>{
+    const fetchNow=window.fetch.bind(window);
+    const resume=new Promise(resolve=>{window.__testReleaseState=resolve;});
+    window.fetch=async(path,opts)=>{
+      if(String(path)==='/api/state?kind=rd-local')await resume;
+      return fetchNow(path,opts);
+    };
+  });
+  try{
+    await readerPage.goto(base+'/shan?settings-test=pending',{waitUntil:'domcontentloaded'});
+    await readerPage.waitForSelector('#gear:disabled',{timeout:5000});
+    await readerPage.evaluate(()=>window.__testReleaseState());
+    await readerPage.waitForSelector('#gear:enabled',{timeout:7000});
+  }finally{await readerPage.removeScriptToEvaluateOnNewDocument(pending.identifier);}
+
+  const before=(await read()).prefs;
+  assert.equal(before.theme,'dark');assert.equal(before.zoom,'85');assert.equal(before.font,'serif');assert.equal(before.mode,'paged');
+  for(const path of ['/','/shan','/sea','/me','/book#id='+encodeURIComponent(book),'/settings?settings-test=return']){
+    await readerPage.goto(base+path,{waitUntil:'domcontentloaded'});
+    await readerPage.evaluate(()=>NovelLibrary.ready);
+    const {prefs,...visual}=await read();
+    assert.deepEqual(prefs,before,path+' storage');
+    assert.deepEqual(visual,{theme:'dark',zoom:'85%',font:'serif'},path+' presentation');
+  }
+  assert.equal(await readerPage.$eval('[data-key=mode] [aria-pressed=true]',b=>b.dataset.v),'paged');
+  assert.equal(await readerPage.$eval('.seg.fs .val',v=>Number(v.textContent)),before.fs);
+  await readerPage.click('[data-key=gap] [data-v=loose]');
+  await readerPage.evaluate(()=>NLC.pushNow());
+  await readerPage.goto(base+'/reader?settings-test=edit#book='+encodeURIComponent(book),{waitUntil:'domcontentloaded'});
+  await readerPage.waitForFunction(()=>window.__rd?.S && document.querySelector('#reader .chapter'),{timeout:9000});
+  const after=await readerPage.evaluate(()=>__rd.S);
+  assert.deepEqual(after,{...before,gap:'loose'});
+  await shot(readerPage,'11-settings-preserved');
+});
+
 t('new device: same account logs in, library key unlocks with password',async()=>{
   const p2=await newTab();
   await p2.goto(base+'/login.html',{waitUntil:'networkidle0'});
