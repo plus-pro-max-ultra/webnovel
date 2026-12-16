@@ -82,7 +82,7 @@ function applyVars(){
 var bookLoading=null;
 function ensureBook(){
   if(!BK._cloudStub||!window.NovelLibrary||!window.NovelLibrary.loadBook)return Promise.resolve();
-  if(!bookLoading)bookLoading=window.NovelLibrary.loadBook(BID).then(function(nb){BK=nb;CH=nb.chapters;N=CH.length;cache={};});
+  if(!bookLoading)bookLoading=window.NovelLibrary.loadBook(BID).then(function(nb){BK=nb;CH=nb.chapters;N=CH.length;cache={};}).finally(function(){bookLoading=null;});
   return bookLoading;
 }
 function loadChapter(i){return ensureBook().then(function(){return new Promise(function(res,rej){setTimeout(function(){
@@ -181,9 +181,14 @@ function addMark(p){
 }
 function renderPaged(ch,p,opts){
   opts=opts||{}; pager=null; ensurePager();
-  var idx=measure(ch).pp[p]||0;
-  if(opts.skeleton){showPage(ch,0,true);setPos(ch,p);loadChapter(ch).then(function(){showPage(ch,idx,false,true);if(opts.mark&&p>0)addMark(p);if(opts.done)opts.done();},function(){var c=pager.querySelector('.cols');c.innerHTML=failHTML();c.style.transform='none';bindRetry(c,function(){renderPaged(ch,p,opts);});});}
-  else{showPage(ch,idx,false,true);if(opts.mark&&p>0)addMark(p);if(opts.done)opts.done();}
+  function fill(){
+    var idx=measure(ch).pp[p]||0;
+    showPage(ch,idx,false,true);
+    if(opts.mark&&p>0)addMark(p);
+    if(opts.done)opts.done();
+  }
+  if(opts.skeleton){showPage(ch,0,true);setPos(ch,p);loadChapter(ch).then(fill,function(){var c=pager.querySelector('.cols');c.innerHTML=failHTML();c.style.transform='none';bindRetry(c,function(){renderPaged(ch,p,opts);});});}
+  else fill();
 }
 function nextOf(c){var n=measure(c.ch).n;if(c.page+1<n)return{ch:c.ch,page:c.page+1};if(c.ch+1<N)return{ch:c.ch+1,page:0};return null;}
 function prevOf(c){if(c.page>0)return{ch:c.ch,page:c.page-1};if(c.ch>0)return{ch:c.ch-1,page:measure(c.ch-1).n-1};return null;}

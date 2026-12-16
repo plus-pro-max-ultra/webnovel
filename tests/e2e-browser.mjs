@@ -18,7 +18,7 @@ const newTab=async()=>{
 };
 let failed=0;const t=(n,f)=>tests.push([n,f]);const tests=[];
 
-const txt='第一章　起點\n'+'天色漸暗，旅人走進小鎮。'.repeat(200)+'\n\n第二章　轉折\n'+'雨聲敲著屋簷，她終於明白。'.repeat(200)+'\n';
+const txt='第一章　起點\n'+Array.from({length:100},(_,i)=>`${i+1} 天色漸暗，旅人走進小鎮。`).join('\n')+'\n\n第二章　轉折\n'+'雨聲敲著屋簷，她終於明白。'.repeat(200)+'\n';
 writeFileSync('/tmp/test-book.txt',txt);
 
 let adminPage, inviteLink;
@@ -97,6 +97,51 @@ t('progress syncs to server as ciphertext only',async()=>{
   const body=await readerPage.evaluate(async()=>await (await fetch('/api/state?kind=rd-local')).json());
   assert.ok(body.data&&!body.empty,'state blob exists');
   assert.ok(!JSON.stringify(body).includes('test-book')&&!JSON.stringify(body).includes('rd.pos'),'no plaintext titles or keys in stored state');
+});
+
+t('reader retries a failed cloud book download',async()=>{
+  const url=await readerPage.evaluate(()=>{const u=new URL(location.href);u.searchParams.set("test","retry");return u.href;});
+  let chunkRequests=0;
+  await readerPage.setRequestInterception(true);
+  const intercept=req=>{
+    if(new URL(req.url()).pathname!=='/api/library/chunk')return req.continue();
+    return ++chunkRequests===1 ? req.abort('failed') : req.continue();
+  };
+  readerPage.on('request',intercept);
+  try{
+    await readerPage.goto(url,{waitUntil:'domcontentloaded'});
+    await readerPage.waitForSelector('#reader .fail .retry',{timeout:7000});
+    assert.equal(chunkRequests,1,'first request failed before retry');
+    await readerPage.click('#reader .retry');
+    await readerPage.waitForSelector('#reader .chapter p',{timeout:7000});
+    assert.equal(chunkRequests,2,'retry issued a new request');
+  }finally{
+    readerPage.off('request',intercept);
+    await readerPage.setRequestInterception(false);
+  }
+});
+
+t('paged reader resumes at the saved paragraph after cloud download',async()=>{
+  const resume=78;
+  const url=await readerPage.evaluate(async p=>{
+    const book=new URLSearchParams(location.hash.slice(1)).get('book');
+    NLState.setItem('rd.settings',JSON.stringify({mode:'paged'}));
+    NLState.setItem('rd.pos.'+book,JSON.stringify({ch:0,p}));
+    await NLC.pushNow();
+    return '/reader?test=resume#book='+encodeURIComponent(book);
+  },resume);
+  await readerPage.goto(base+url,{waitUntil:'domcontentloaded'});
+  await readerPage.waitForSelector(`#pager .cols p[data-p="${resume}"]`,{timeout:7000});
+  const layout=await readerPage.evaluate(p=>{
+    const viewport=document.querySelector('#reader').getBoundingClientRect();
+    const column=document.querySelector('#pager .pgl:not(.measure) .cols');
+    const rect=[...column.querySelector(`p[data-p="${p}"]`).getClientRects()][0];
+    return {offset:new DOMMatrix(getComputedStyle(column).transform).m41,
+      visible:rect.left>=viewport.left && rect.right<=viewport.right+1 && rect.top<viewport.bottom && rect.bottom>viewport.top};
+  },resume);
+  assert.ok(layout.offset<0,'later paragraph must open on a later page');
+  assert.ok(layout.visible,'saved paragraph is in the visible column');
+  await shot(readerPage,'09-paged-resume');
 });
 
 t('new device: same account logs in, library key unlocks with password',async()=>{
