@@ -11,7 +11,7 @@ const post=(path,obj)=>api(path,{method:'POST',headers:{'content-type':'applicat
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const status=(id,m)=>{$(id).textContent=m;};
 
-// The admin library key lives only in this tab's memory.
+// The admin panel keeps its own manually unlocked key in this page's memory.
 let libKey=null, keyGeneration=null, adminRecovery=null;
 let parsed=null, parseSeq=0, bookBusy=false, bookListReady=false, bookListFailed=false;
 function syncImportControls(hint=false){
@@ -39,7 +39,11 @@ $('#loadKey').onclick=async()=>{
     const grant=await api('/api/auth/key');
     const form=$('#keyInput').value;
     const out=$('#recoverKey').checked?await openRecoveryBundle(form,grant.recovery_salt,{iv:grant.recovery_iv,ct:grant.recovery_wrapped_key}):await openKeyBundle(form,grant.salt,{iv:grant.wrap_iv,ct:grant.wrapped_key});
+    if(!grant.readerAccount||out.generation!==grant.generation)throw Error('書庫授權不符。');
     libKey=out.libraryKey;keyGeneration=out.generation;
+    // A successful manual unlock also unlocks the reader in this tab. Admin
+    // actions never read this cache and still require their own in-page key.
+    try{sessionStorage.setItem('nl.keys:'+grant.readerAccount,JSON.stringify({lib:encode(out.libraryKey),state:encode(out.stateKey),gen:out.generation}));}catch{/* Storage unavailable: reader may ask again. */}
     $('#keyInput').value='';$('#keyBackup').hidden=false;keyState();
   }catch{status('#keyState','解鎖失敗。請確認解鎖密碼。');return;}
   try{await refreshBooks();syncImportControls(true);}catch{status('#pubOut',bookListError());}

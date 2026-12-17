@@ -90,6 +90,42 @@ t('admin import explains and enforces unlock, parse, and selection prerequisites
   }finally{adminPage.off('request',watch);}
 });
 
+t('manual admin unlock carries to the reader only in the same tab',async()=>{
+  const ready=async p=>{
+    assert.equal(await p.evaluate(()=>NovelLibrary.ready),true);
+    assert.equal(await p.evaluate(()=>Boolean(NLC.stateKey)&&!document.querySelector('#nl-gate')),true);
+  };
+  await adminPage.goto(base+'/login.html',{waitUntil:'domcontentloaded'});
+  await adminPage.waitForSelector('#loggedIn:not([hidden])');
+  await adminPage.click('#loggedIn a');
+  await adminPage.waitForFunction(()=>location.pathname.endsWith('/index')||location.pathname.endsWith('/index.html')||location.pathname==='/');
+  await adminPage.waitForFunction(()=>Boolean(window.NLC));
+  await ready(adminPage);
+  for(const path of ['/shan','/sea','/index','/settings','/me','/shan']){
+    await adminPage.goto(base+path,{waitUntil:'domcontentloaded'});
+    await ready(adminPage);
+  }
+  const bookHref=await adminPage.$eval('a[href*="book.html#id="]',a=>a.href);
+  await adminPage.goto(bookHref,{waitUntil:'domcontentloaded'});
+  await ready(adminPage);
+  const readerHref=await adminPage.$eval('a[href*="reader.html#book="]',a=>a.href);
+  await adminPage.goto(readerHref,{waitUntil:'domcontentloaded'});
+  await ready(adminPage);
+  await adminPage.reload({waitUntil:'domcontentloaded'});
+  await ready(adminPage);
+  await adminPage.waitForSelector('#reader .chapter p');
+  const fresh=await adminPage.browserContext().newPage();
+  try{
+    await fresh.goto(base+'/index',{waitUntil:'domcontentloaded'});
+    await fresh.waitForSelector('#nl-gate [name=pw]');
+  } finally {await fresh.close();}
+  await adminPage.goto(base+'/admin.html',{waitUntil:'domcontentloaded'});
+  await adminPage.waitForSelector('#needKey:not([hidden])');
+  await adminPage.type('#keyInput','admin book unlock');
+  await adminPage.click('#loadKey');
+  await adminPage.waitForSelector('#replaceBook:enabled');
+});
+
 t('create invite link',async()=>{
   await adminPage.click('#inviteForm button[type=submit]');
   await adminPage.waitForFunction(()=>document.querySelector('#inviteLink').value.includes('#NL1.'),{timeout:7000});
