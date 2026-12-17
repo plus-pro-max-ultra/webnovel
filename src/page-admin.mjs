@@ -11,9 +11,28 @@ const post=(path,obj)=>api(path,{method:'POST',headers:{'content-type':'applicat
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const status=(id,m)=>{$(id).textContent=m;};
 
-// Library key lives only in this tab's memory (optionally this device's IDB).
+// The admin library key lives only in this tab's memory.
 let libKey=null, keyGeneration=null, adminRecovery=null;
-function keyState(){status('#keyState',libKey?'書庫金鑰已載入（僅本分頁）。':'尚未載入書庫金鑰。');$('#needKey').hidden=!!libKey;}
+let parsed=null, parseSeq=0, bookBusy=false, bookListReady=false, bookListFailed=false;
+function syncImportControls(hint=false){
+  const ready=!!libKey&&bookListReady&&!bookBusy;
+  const selected=!!$('#replaceBook').value;
+  $('#publishBtn').disabled=!ready||!parsed;
+  $('#removeBook').disabled=!ready||!selected;
+  $('#replaceBook').disabled=!ready;
+  $('#bookFile').disabled=bookBusy;
+  if(!hint||bookBusy)return;
+  const messages=[];
+  if(!libKey){messages.push('請先在本分頁解鎖書庫，才能發布或移除書籍。');}
+  else if(!bookListReady){messages.push(bookListFailed?bookListError():'正在載入書籍清單。');}
+  else{
+    if(!parsed)messages.push('要發布，請先選擇並解析 TXT 或 EPUB 檔案。');
+    if(!selected)messages.push('要移除，請從「書籍」選擇一本已發布的書。');
+  }
+  status('#pubOut',messages.join(''));
+}
+function keyState(){status('#keyState',libKey?'書庫金鑰已載入（僅本分頁）。':'尚未載入書庫金鑰。');$('#needKey').hidden=!!libKey;syncImportControls(true);}
+function bookListError(){return '無法載入書籍清單。請重新整理此分頁、解鎖後再試。';}
 
 $('#loadKey').onclick=async()=>{
   try{
@@ -21,8 +40,9 @@ $('#loadKey').onclick=async()=>{
     const form=$('#keyInput').value;
     const out=$('#recoverKey').checked?await openRecoveryBundle(form,grant.recovery_salt,{iv:grant.recovery_iv,ct:grant.recovery_wrapped_key}):await openKeyBundle(form,grant.salt,{iv:grant.wrap_iv,ct:grant.wrapped_key});
     libKey=out.libraryKey;keyGeneration=out.generation;
-    $('#keyInput').value='';$('#keyBackup').hidden=false;keyState();await refreshBooks();
-  }catch{status('#keyState','解鎖失敗。請確認解鎖密碼。');}
+    $('#keyInput').value='';$('#keyBackup').hidden=false;keyState();
+  }catch{status('#keyState','解鎖失敗。請確認解鎖密碼。');return;}
+  try{await refreshBooks();syncImportControls(true);}catch{status('#pubOut',bookListError());}
 };
 $('#downloadKey').onclick=()=>{
   const a=document.createElement('a');
@@ -46,34 +66,37 @@ $('#bootstrapForm').onsubmit=async e=>{
     $('#keyInput').value='';$('#keyBackup').hidden=false;keyState();
     $('#bootstrap').hidden=true;$('#panel').hidden=false;
     status('#pubOut','管理帳號已建立。請下載金鑰備份並離線保存。');
-    await Promise.all([refreshInvites(),refreshAccounts(),refreshPubs()]);
+    await Promise.all([refreshInvites(),refreshAccounts(),refreshPubs(),refreshBooks().catch(()=>status('#pubOut',bookListError()))]);
   }catch(e2){status('#bootErr',e2.message);}
 };
 
 // Publish: parse with the existing import worker, encrypt, upload, commit.
-let parsed=null;
+$('#replaceBook').onchange=()=>syncImportControls(true);
 $('#bookFile').onchange=async e=>{
-  parsed=null;status('#parseOut','解析中…');
-  const file=e.target.files[0];if(!file){status('#parseOut','');return;}
+  const seq=++parseSeq;
+  parsed=null;syncImportControls();status('#parseOut','解析中…');
+  const file=e.target.files[0];if(!file){status('#parseOut','');syncImportControls(true);return;}
   try{
-    parsed=await new Promise((res,rej)=>{
+    const book=await new Promise((res,rej)=>{
       const w=new Worker('import-worker.js');
       const t=setTimeout(()=>{w.terminate();rej(new Error('解析逾時。'));},90000);
       w.onmessage=({data})=>{clearTimeout(t);w.terminate();data.error?rej(new Error(data.error)):res(data.book);};
       w.onerror=()=>{clearTimeout(t);w.terminate();rej(new Error('讀取程式無法啟動。'));};
       w.postMessage(file);
     });
+    if(seq!==parseSeq)return;
+    parsed=book;
     const chars=parsed.chapters.reduce((n,c)=>n+c.paras.reduce((m,s)=>m+s.length,0),0);
     status('#parseOut',`《${parsed.title}》 ${parsed.author} · ${parsed.chapters.length} 章 · 約 ${chars} 字`);
-    $('#publishBtn').disabled=false;
-  }catch(e2){status('#parseOut',e2.message);}
+    syncImportControls(true);
+  }catch(e2){if(seq===parseSeq){status('#parseOut',e2.message);syncImportControls(true);}}
 };
 $('#publishBtn').onclick=async()=>{
-  if(!parsed||!libKey)return;
-  $('#publishBtn').disabled=true;
+  if($('#publishBtn').disabled)return;
+  const target=$('#replaceBook').value;
+  if(target&&!confirm('取代這本書？若章節順序變動，原閱讀位置可能不對。'))return;
+  bookBusy=true;syncImportControls();status('#pubOut','正在加密並發布…');
   try{
-    const target=$('#replaceBook').value;
-    if(target&&!confirm('取代這本書？若章節順序變動，原閱讀位置可能不對。'))return;
     const {version,generation}=await post('/api/admin/publish',{action:'begin',generation:keyGeneration});
     if(target)await post('/api/admin/publish',{action:'remove',version,bookId:target});
     const bookId=target||newId();
@@ -94,32 +117,46 @@ $('#publishBtn').onclick=async()=>{
     }
     await post('/api/admin/publish',{action:'commit',version});
     keyGeneration=generation;
-    status('#pubOut',`《${parsed.title}》已發布（版本 ${version}）。`);
-    parsed=null;$('#bookFile').value='';await Promise.all([refreshPubs(),refreshBooks()]);
+    const message=`《${parsed.title}》已發布（版本 ${version}）。`;
+    parsed=null;++parseSeq;$('#bookFile').value='';status('#parseOut','');
+    await refreshAfterBookAction(message);
   }catch(e2){status('#pubOut','發布失敗：'+e2.message);}
-  finally{$('#publishBtn').disabled=!parsed;}
+  finally{bookBusy=false;syncImportControls();}
 };
 
 async function refreshBooks(){
   if(!libKey)return;
-  const cat=await api('/api/library/catalog');
-  const sel=$('#replaceBook');
-  sel.replaceChildren(new Option('新增書籍',''));
-  if(cat.empty)return;
-  for(const b of cat.books){
-    const info=await decryptMeta(libKey,`${b.cipherVersion}:${b.id}`,{iv:b.metaIv,data:decode(b.metaCt)});
-    sel.add(new Option(info.title,b.id));
-  }
+  bookListReady=false;bookListFailed=false;syncImportControls();
+  try{
+    const cat=await api('/api/library/catalog');
+    const options=[new Option('新增書籍','')];
+    if(!cat.empty)for(const b of cat.books){
+      const info=await decryptMeta(libKey,`${b.cipherVersion}:${b.id}`,{iv:b.metaIv,data:decode(b.metaCt)});
+      options.push(new Option(info.title,b.id));
+    }
+    $('#replaceBook').replaceChildren(...options);
+    bookListReady=true;
+  }catch(e){bookListFailed=true;throw e;}
+  finally{syncImportControls();}
+}
+async function refreshAfterBookAction(message){
+  status('#pubOut',message);
+  const [books,pubs]=await Promise.allSettled([refreshBooks(),refreshPubs()]);
+  if(books.status==='rejected')status('#pubOut',message+bookListError());
+  else if(pubs.status==='rejected')status('#pubOut',message+'無法更新版本列表，請重新整理查看。');
 }
 $('#removeBook').onclick=async()=>{
+  if($('#removeBook').disabled)return;
   const bookId=$('#replaceBook').value;
-  if(!libKey||!bookId||!confirm('從共享書庫移除這本書？無法收回讀者先前解密的副本。'))return;
+  if(!confirm('從共享書庫移除這本書？無法收回讀者先前解密的副本。'))return;
+  bookBusy=true;syncImportControls();status('#pubOut','正在移除所選書籍…');
   try{
     const {version}=await post('/api/admin/publish',{action:'begin',generation:keyGeneration});
     await post('/api/admin/publish',{action:'remove',version,bookId});
     await post('/api/admin/publish',{action:'commit',version});
-    status('#pubOut','已從共享書庫移除。');await Promise.all([refreshPubs(),refreshBooks()]);
-  }catch(e){status('#pubOut',e.message);}
+    await refreshAfterBookAction('已從共享書庫移除。');
+  }catch(e){status('#pubOut','移除失敗：'+e.message);}
+  finally{bookBusy=false;syncImportControls();}
 };
 
 // Invites.

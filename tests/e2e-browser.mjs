@@ -50,6 +50,46 @@ t('publish TXT through the real import worker',async()=>{
   await shot(adminPage,'03-published');
 });
 
+t('admin import explains and enforces unlock, parse, and selection prerequisites',async()=>{
+  await adminPage.reload({waitUntil:'networkidle0'});
+  await adminPage.waitForFunction(()=>document.querySelector('#keyState').textContent.includes('尚未載入'));
+  const panel=()=>adminPage.evaluate(()=>({publish:document.querySelector('#publishBtn').disabled,remove:document.querySelector('#removeBook').disabled,status:document.querySelector('#pubOut').textContent}));
+  const writes=[]; const watch=req=>{if(new URL(req.url()).pathname==='/api/admin/publish'&&req.method()!=='GET')writes.push(req.method());};
+  adminPage.on('request',watch);
+  try{
+    const input=await adminPage.$('#bookFile');
+    await input.uploadFile('/tmp/test-book.txt');
+    await input.evaluate(e=>e.dispatchEvent(new Event('change',{bubbles:true})));
+    await adminPage.waitForFunction(()=>document.querySelector('#parseOut').textContent.includes('2 章'));
+    const locked=await panel();
+    assert.equal(locked.publish,true);assert.equal(locked.remove,true);assert.match(locked.status,/本分頁解鎖/);
+    await adminPage.$eval('#publishBtn',b=>b.click());await adminPage.$eval('#removeBook',b=>b.click());
+    assert.deepEqual(writes,[]);await shot(adminPage,'03a-import-locked');
+    await adminPage.type('#keyInput','admin book unlock'); await adminPage.click('#loadKey');
+    await adminPage.waitForSelector('#publishBtn:enabled');
+    const unlocked=await panel();
+    assert.equal(unlocked.remove,true);assert.match(unlocked.status,/已發布的書/);
+    const original=await adminPage.$eval('#replaceBook',e=>e.options[1].value);
+    await adminPage.select('#replaceBook',original);
+    await adminPage.waitForSelector('#removeBook:enabled');
+    adminPage.once('dialog',d=>d.dismiss()); await adminPage.click('#publishBtn');
+    assert.deepEqual(writes,[]);assert.equal((await panel()).publish,false);
+    await adminPage.select('#replaceBook','');
+    await adminPage.click('#publishBtn');
+    await adminPage.waitForFunction(()=>document.querySelector('#pubOut').textContent.includes('已發布')&&document.querySelector('#replaceBook').options.length===3);
+    const added=await adminPage.$eval('#replaceBook',(e,id)=>[...e.options].find(o=>o.value&&o.value!==id).value,original);
+    assert.equal((await panel()).publish,true);
+    await adminPage.select('#replaceBook',added);
+    const before=writes.length;
+    adminPage.once('dialog',d=>d.dismiss());await adminPage.click('#removeBook');assert.equal(writes.length,before);
+    adminPage.once('dialog',d=>d.accept());await adminPage.click('#removeBook');
+    await adminPage.waitForFunction(()=>document.querySelector('#pubOut').textContent.includes('已從共享書庫移除')&&document.querySelector('#replaceBook').options.length===2);
+    assert.deepEqual(writes.slice(before),['POST','POST','POST']);
+    const ids=await adminPage.$eval('#replaceBook',e=>[...e.options].map(o=>o.value));assert.deepEqual(ids,['',original]);
+    assert.equal((await panel()).remove,true);
+  }finally{adminPage.off('request',watch);}
+});
+
 t('create invite link',async()=>{
   await adminPage.click('#inviteForm button[type=submit]');
   await adminPage.waitForFunction(()=>document.querySelector('#inviteLink').value.includes('#NL1.'),{timeout:7000});

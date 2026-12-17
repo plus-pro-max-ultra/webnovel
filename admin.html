@@ -4,6 +4,7 @@ main{max-width:40rem;margin:24px auto;padding:0 16px;display:grid;gap:24px}
 section{border:1px solid #ccc;border-radius:10px;padding:16px;display:grid;gap:10px}
 input,button,select,textarea{font-size:1rem;padding:8px;border:1px solid #999;border-radius:8px}
 button{background:#2c2418;color:#fff;border-color:#2c2418;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
 table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}
 [data-err],.err{color:#b00020}.quiet{color:#666;font-size:.85rem}
 </style></head><body><main>
@@ -34,12 +35,12 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border-bottom:1p
 </section>
 <section>
 <h2>匯入並發布書籍</h2>
-<label>書籍 <select id="replaceBook"><option value="">新增書籍</option></select></label>
-<button type="button" id="removeBook">移除所選書籍</button>
+<label>書籍 <select id="replaceBook" disabled><option value="">新增書籍</option></select></label>
+<button type="button" id="removeBook" disabled aria-describedby="pubOut">移除所選書籍</button>
 <input type="file" id="bookFile" accept=".txt,.epub">
 <p id="parseOut" class="quiet"></p>
-<button id="publishBtn" type="button" disabled>加密並發布</button>
-<p id="pubOut" class="quiet"></p>
+<button id="publishBtn" type="button" disabled aria-describedby="pubOut">加密並發布</button>
+<p id="pubOut" class="quiet" role="status"></p>
 </section>
 <section>
 <h2>邀請</h2>
@@ -78,4 +79,4 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border-bottom:1p
 <table><thead><tr><th>版本</th><th>金鑰代</th><th>書數</th><th>大小</th><th></th><th></th></tr></thead><tbody id="pubList"></tbody></table>
 </section>
 </div>
-</main><script src="admin.js"></script></body></html>
+</main><script src="admin.js?v=2"></script></body></html>
