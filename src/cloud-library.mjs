@@ -104,7 +104,7 @@ window.NLState=new Proxy({
 function snapshotNotice(show){
   let node=document.querySelector('#nl-sync-warning');
   if(!show){node?.remove();return;}
-  if(!node){node=document.createElement('p');node.id='nl-sync-warning';node.setAttribute('role','status');node.style.cssText='position:fixed;bottom:96px;left:10%;right:10%;padding:8px;background:#fff3c8;color:#382600;text-align:center;z-index:9990';node.textContent='閱讀資料尚未同步。請保留此頁開啟，恢復連線後會重試。';document.body.append(node);}
+  if(!node){node=document.createElement('p');node.id='nl-sync-warning';node.setAttribute('role','status');node.style.cssText='zoom:var(--nl-prompt-zoom,100%);position:fixed;bottom:96px;left:10%;right:10%;padding:8px;background:#fff3c8;color:#382600;text-align:center;z-index:9990';node.textContent='閱讀資料尚未同步。請保留此頁開啟，恢復連線後會重試。';document.body.append(node);}
 }
 async function pushState(){
   if(!dirty.size||pending||!NLC.stateKey)return;

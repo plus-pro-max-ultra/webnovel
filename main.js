@@ -15,6 +15,7 @@ function okPos(id,v){var b=by(id);return !!(b&&v&&typeof v==='object'&&Number.is
 var S=cleanS(ld('rd.settings',DEF));
 function saveS(){sv('rd.settings',S);}
 function applyTheme(){document.documentElement.style.zoom=S.zoom+'%';document.documentElement.style.setProperty('--zcap',S.zoom==='100'?'560px':(56000/parseInt(S.zoom,10))+'px');var w=document.getElementById('wrap');if(w)w.style.minHeight=S.zoom==='100'?'':(10000/parseInt(S.zoom,10))+'dvh';document.documentElement.dataset.theme=S.theme;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.documentElement.dataset.font=S.font;
+  document.documentElement.style.setProperty('--nl-prompt-zoom',panelZoom());
   document.querySelectorAll('dialog.sheet[open]').forEach(d=>d.style.zoom=panelZoom());
   var w=document.getElementById('wrap');if(w)w.style.setProperty('--font',S.font==='serif'?'"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC","PMingLiU",serif':'');}
 function btags(b){var tm=POOL[poolOf(b)].TM;return meta(b).tags.map(id=>tm.get(id)?.[1]).filter(Boolean);}
@@ -105,12 +106,21 @@ function editShelf(g,onchange,initialBook){
 }
 function addBooks(onchange){
   var lib=shelfState();
-  var d=panel('加入書籍','<form class="sheetform"><div class="sheetbody">'+choices(BOOKS,lib.books,'我的藏書')+'<p class="quiet">取消勾選會將書從藏書及所屬書架移除，不會刪除閱讀紀錄。</p><p class="formissue" role="alert"></p></div><div class="sheetfoot"><button class="btn primary" type="submit">儲存</button></div></form>');
+  var d=panel('管理收藏','<form class="sheetform"><div class="sheetbody">'+choices(BOOKS,lib.books,'收藏（可複選）')+'<p class="quiet">取消勾選會將書從收藏與所有書單移除，不會刪除閱讀紀錄。</p><p class="formissue" role="alert"></p></div><div class="sheetfoot"><button class="btn primary" type="submit">儲存</button></div></form>');
   d.querySelector('form').onsubmit=e=>{e.preventDefault();var current=shelfState(),pick=[...e.target.querySelectorAll(':checked')].map(x=>x.value);current.books=current.books.filter(id=>pick.includes(id)).concat(pick.filter(id=>!current.books.includes(id)));current.groups.forEach(x=>{x.books=x.books.filter(id=>pick.includes(id));});if(!saveLibrary(current))return issue(d,'無法儲存，請檢查瀏覽器的儲存設定');d.close();onchange();};
 }
 function membership(b,onchange){
   var lib=shelfState();
-  var d=panel('放入書架','<form class="sheetform"><div class="sheetbody"><p class="bookpick">'+esc(b.title)+'</p>'+(lib.groups.length?choices(lib.groups.map(g=>({title:g.name,id:g.id})),lib.groups.filter(g=>g.books.includes(b.id)).map(g=>g.id),'書單（可複選）'):empty('還沒有自訂書單，可先加入藏書。'))+'<button class="lk" type="button" id="newFromBook">'+svg('plus')+' 新增書單</button><p class="formissue" role="alert"></p></div><div class="sheetfoot"><button class="btn primary" type="submit">'+(lib.groups.length?'儲存':'加入藏書')+'</button></div></form>',{onclose:()=>{if(d.newShelf)editShelf(null,onchange,b.id);}});
+  var saved=lib.books.includes(b.id);
+  var d=panel(saved?'管理收藏':'加入收藏','<form class="sheetform"><div class="sheetbody"><p class="bookpick">'+esc(b.title)+'</p>'+(lib.groups.length?choices(lib.groups.map(g=>({title:g.name,id:g.id})),lib.groups.filter(g=>g.books.includes(b.id)).map(g=>g.id),'書單（可複選）'):empty('還沒有自訂書單。'))+'<button class="lk" type="button" id="newFromBook">'+svg('plus')+' 新增書單</button>'+(saved?'<button class="btn lk" type="button" id="removeFromSaved">從收藏移除</button>':'')+'<p class="formissue" role="alert"></p></div><div class="sheetfoot"><button class="btn primary" type="submit">'+(saved?'儲存書單':'加入收藏')+'</button></div></form>',{onclose:()=>{
+    if(d.newShelf)editShelf(null,onchange,b.id);
+    if(d.removeSaved)confirmSheet('從收藏移除','這會將本書從收藏及所有書單移除，但不會刪除書籍、書籤或閱讀紀錄。',()=>{
+      var current=shelfState();current.books=current.books.filter(id=>id!==b.id);
+      current.groups.forEach(g=>{g.books=g.books.filter(id=>id!==b.id);});
+      if(!saveLibrary(current))throw Error('storage');onchange();
+    },'確認移除');
+  }});
+  d.querySelector('#removeFromSaved')?.addEventListener('click',()=>{d.removeSaved=true;d.close();});
   d.querySelector('#newFromBook').onclick=()=>{d.newShelf=true;d.close();};
   d.querySelector('form').onsubmit=e=>{e.preventDefault();var current=shelfState(),pick=[...e.target.querySelectorAll(':checked')].map(x=>x.value);current.books=[...new Set(current.books.concat(b.id))];current.groups.forEach(g=>{g.books=g.books.filter(id=>id!==b.id);if(pick.includes(g.id))g.books.push(b.id);});if(!saveLibrary(current))return issue(d,'無法儲存，請檢查瀏覽器的儲存設定');d.close();onchange();};
 }
@@ -309,7 +319,7 @@ P.book=function(m){
   var reversed=false;
   function draw(){
     var s=shelfState(),g=s.groups.filter(x=>x.books.includes(b.id)),p=pos(b.id)||hist().find(x=>x.id===b.id);
-    m.innerHTML='<div class="bookmast"><div class="tile bookart">'+tileFace(b)+'</div><div><p class="bookname">'+esc(b.title)+'</p><p class="bookmeta">'+esc(b.author)+'<br>'+esc(bookType(b)||b.cat)+'<br>'+esc(b.status)+' · '+wordsText(b)+'</p></div></div><div class="acts book-actions"><a class="btn primary" href="'+readerURL(b.id,p?p.ch:0,p&&p.p!=null?p.p:null)+'">'+(p?'繼續閱讀':'開始閱讀')+'</a><button type="button" class="btn ob" id="membership" aria-haspopup="dialog">'+(s.books.includes(b.id)?'管理書架':'放入書架')+'</button></div>'+(g.length?'<p class="book-members">所在書單：'+g.map(x=>esc(x.name)).join('、')+'</p>':'')+'<section class="book-section"><h2>簡介</h2><p>'+esc(b.summary)+'</p><ul class="synopsis-tags" aria-label="內容標籤">'+meta(b).tags.map(id=>'<li><a href="'+seaURL({plus:id},POOL[poolOf(b)].file)+'">'+esc(POOL[poolOf(b)].TM.get(id)[1])+'</a></li>').join('')+'</ul></section><section class="book-section"><div class="toc-head"><h2 id="contents">目錄</h2><div class="toc-order" role="group" aria-label="目錄順序"><button class="btn" type="button" data-reverse="false">正序</button><button class="btn" type="button" data-reverse="true">倒序</button></div></div><div id="chapters"></div></section>';
+    m.innerHTML='<div class="bookmast"><div class="tile bookart">'+tileFace(b)+'</div><div><p class="bookname">'+esc(b.title)+'</p><p class="bookmeta">'+esc(b.author)+'<br>'+esc(bookType(b)||b.cat)+'<br>'+esc(b.status)+' · '+wordsText(b)+'</p></div></div><div class="acts book-actions"><a class="btn primary" href="'+readerURL(b.id,p?p.ch:0,p&&p.p!=null?p.p:null)+'">'+(p?'繼續閱讀':'開始閱讀')+'</a><button type="button" class="btn ob" id="membership" aria-haspopup="dialog">'+(s.books.includes(b.id)?'管理收藏':'加入收藏')+'</button></div>'+(g.length?'<p class="book-members">所在書單：'+g.map(x=>esc(x.name)).join('、')+'</p>':'')+'<section class="book-section"><h2>簡介</h2><p>'+esc(b.summary)+'</p><ul class="synopsis-tags" aria-label="內容標籤">'+meta(b).tags.map(id=>'<li><a href="'+seaURL({plus:id},POOL[poolOf(b)].file)+'">'+esc(POOL[poolOf(b)].TM.get(id)[1])+'</a></li>').join('')+'</ul></section><section class="book-section"><div class="toc-head"><h2 id="contents">目錄</h2><div class="toc-order" role="group" aria-label="目錄順序"><button class="btn" type="button" data-reverse="false">正序</button><button class="btn" type="button" data-reverse="true">倒序</button></div></div><div id="chapters"></div></section>';
     var order=m.querySelector('.toc-order'),chapters=m.querySelector('#chapters');
     function drawToc(){
       var rows=b.chapters.map((c,i)=>'<a class="linkline" href="'+readerURL(b.id,i)+'">'+esc(c.title.replace('　',' '))+svg('chev')+'</a>');
