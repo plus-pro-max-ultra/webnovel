@@ -14,7 +14,7 @@ function arr(v){return Array.isArray(v)?v:[];}
 function okPos(id,v){var b=by(id);return !!(b&&v&&typeof v==='object'&&Number.isInteger(v.ch)&&v.ch>=0&&v.ch<b.chapters.length&&typeof v.p==='number'&&isFinite(v.p)&&v.p>=0);}
 var S=cleanS(ld('rd.settings',DEF));
 function saveS(){sv('rd.settings',S);}
-function applyTheme(){document.documentElement.style.zoom=S.zoom+'%';document.documentElement.style.setProperty('--zcap',S.zoom==='100'?'560px':(56000/parseInt(S.zoom,10))+'px');var w=document.getElementById('wrap');if(w)w.style.minHeight=S.zoom==='100'?'':(10000/parseInt(S.zoom,10))+'dvh';document.documentElement.dataset.theme=S.theme;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.documentElement.dataset.font=S.font;
+function applyTheme(early){var zoom=(early&&window.NLZoom?.read())||S.zoom;if(!early)window.NLZoom?.save(zoom);document.documentElement.style.zoom=zoom+'%';document.documentElement.style.setProperty('--zcap',zoom==='100'?'560px':(56000/parseInt(zoom,10))+'px');var w=document.getElementById('wrap');if(w)w.style.minHeight=zoom==='100'?'':(10000/parseInt(zoom,10))+'dvh';document.documentElement.dataset.theme=S.theme;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={paper:'#FAF7F0',cream:'#F1E6CC',dark:'#1B1B1B'}[S.theme]||'#FAF7F0';document.documentElement.dataset.font=S.font;
   document.documentElement.style.setProperty('--nl-prompt-zoom',panelZoom());
   document.querySelectorAll('dialog.sheet[open]').forEach(d=>d.style.zoom=panelZoom());
   var w=document.getElementById('wrap');if(w)w.style.setProperty('--font',S.font==='serif'?'"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC","PMingLiU",serif':'');}
@@ -439,7 +439,7 @@ P.me=function(m){
     };
   }draw();
 };
-window.V2={shell:function(name){applyTheme();document.getElementById('wrap').dataset.page=name;shell(name);document.getElementById('gear').disabled=true;},run:function(name){
+window.V2={shell:function(name){applyTheme(true);document.getElementById('wrap').dataset.page=name;shell(name);document.getElementById('gear').disabled=true;},run:function(name){
   // Cloud pages paint a shell before the account snapshot is decrypted.
   S=cleanS(ld('rd.settings',DEF));
   applyTheme();document.getElementById('wrap').dataset.page=name;var m=shell(name);applyTheme();P[name](m);

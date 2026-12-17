@@ -6,9 +6,13 @@ if(dest===process.cwd() || !dest.endsWith(`${path.sep}dist`))throw Error('Use a 
 await mkdir(dest,{recursive:false});
 const assets='index.html 404.html reader.html book.html shan.html sea.html about.html settings.html me.html privacy.html terms.html login.html admin.html site.css main.css style.css main.js site.js app.js local-library.js cloud-library.js login.js admin.js import-worker.js s2t.js taxonomy.js taxonomy-sea.js noise-d.png noise-l.png manifest.webmanifest icon.png icon-large.png'.split(' ');
 const hash=createHash('sha256');
+const earlyZoom=await readFile(new URL('./early-zoom.js',import.meta.url),'utf8');
+const zoomPages=new Set(['index.html','reader.html','book.html','shan.html','sea.html','settings.html','me.html']);
+const clearZoom="try{sessionStorage.removeItem('nl.paint.zoom')}catch(_){}";
 for (const f of assets){
  let bytes=await readFile(f);
  if(f.endsWith('.html'))bytes=Buffer.from(bytes.toString('utf8').replace('</head>','<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"></head>').replace(/<script src="data\.js"><\/script>/g,''));
+ if(zoomPages.has(f)||f==='login.html')bytes=Buffer.from(bytes.toString('utf8').replace('<head>','<head><script>'+(f==='login.html'?clearZoom:earlyZoom)+'</script>'));
  hash.update(f).update(bytes);await writeFile(path.join(dest,f),bytes);
 }
 await cp('_headers',path.join(dest,'_headers'));

@@ -140,7 +140,7 @@ async function sync(){
   const catEarly=api('/api/library/catalog');
   let me;
   try{me=await api('/api/auth/me');}catch{me={loggedIn:false};}
-  if(!me.loggedIn){catEarly.catch(()=>{});location.replace('login.html?next='+encodeURIComponent(page()+location.search+location.hash));return false;}
+  if(!me.loggedIn){window.NLZoom?.clear();catEarly.catch(()=>{});location.replace('login.html?next='+encodeURIComponent(page()+location.search+location.hash));return false;}
   NLC.user=me;
   document.documentElement.dataset.nlUser=me.username;
   if(me.admin)document.documentElement.dataset.nlAdmin='1';
